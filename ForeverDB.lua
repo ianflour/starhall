@@ -28,6 +28,55 @@ function FDB.Get()
 	return FDB.db
 end
 
+---------------------------------------------------------------------------
+-- Saved lookups. Loading ForeverDB stops the game for a moment and keeps several MB of
+-- tables alive for the garbage collector, so what Starhall reads from it (quest and item
+-- names, quest givers, quest chains) is kept in StarhallDB. Later sessions answer from
+-- there and load ForeverDB only for something not looked up before. The saved answers
+-- belong to one ForeverDB version and race (chains depend on race), so a ForeverDB update
+-- starts them over.
+---------------------------------------------------------------------------
+local cacheKey, filledBy
+local function Cache()
+	if not ns.db then return nil end
+	if not cacheKey then
+		local ver = C_AddOns.GetAddOnMetadata(ADDON, "Version") -- readable without loading
+		if type(ver) ~= "string" then return nil end
+		local _, _, race = UnitRace("player")
+		cacheKey = ver .. "/" .. tostring(race)
+	end
+	local c = ns.db.fdbCache
+	-- Answers from another database (only in tests: the real one is loaded once) start over.
+	if FDB.db and filledBy and filledBy ~= FDB.db then c = nil end
+	if not (c and c.key == cacheKey) then c = { key = cacheKey }; ns.db.fdbCache = c end
+	return c
+end
+
+-- A saved answer, or `compute(db)` with ForeverDB loaded (and then saved; nothing found is
+-- saved as false, so it isn't looked up again). nil when it isn't saved and can't load.
+local function Lookup(kind, id, compute)
+	local c = Cache()
+	local t = c and c[kind]
+	local v = t and t[id]
+	if v ~= nil then return v or nil end
+	local db = FDB.Get()
+	if not db then return nil end
+	filledBy = db
+	v = compute(db)
+	if c then
+		c[kind] = c[kind] or {}
+		if v == nil then c[kind][id] = false else c[kind][id] = v end
+	end
+	return v
+end
+FDB.Lookup = Lookup -- tests
+
+-- Whether lookups can give answers (saved ones or by loading ForeverDB).
+function FDB.Available()
+	if FDB.db then return true end
+	return not FDB.failed and C_AddOns.GetAddOnMetadata(ADDON, "Version") ~= nil
+end
+
 -- Why there is no data, in words, for tooltips.
 function FDB.Status()
 	if FDB.db then return nil end
@@ -40,18 +89,22 @@ end
 
 -- The game's (localized) title first; ForeverDB's English name when the game has none.
 function FDB.QuestName(id)
-	local db = FDB.Get()
-	local q = db and db.quest and db.quest[id]
-	if not q then return nil end -- not a known quest
-	return ns.QuestName(id) or q[1]
+	local name = Lookup("qn", id, function(db)
+		local q = db.quest and db.quest[id]
+		return q and (q[1] or "") or nil
+	end)
+	if not name then return nil end -- not a known quest
+	return ns.QuestName(id) or name
 end
 
 -- name, quality, icon
 function FDB.Item(id)
-	local db = FDB.Get()
-	local it = db and db.item and db.item[id]
+	local it = Lookup("it", id, function(db)
+		local e = db.item and db.item[id]
+		return e and { e[1], e[2], e[8] } or nil
+	end)
 	if not it then return nil end
-	return ns.ItemName(id) or it[1], it[2], it[8]
+	return ns.ItemName(id) or it[1], it[2], it[3]
 end
 
 -- Whether a quest is available to the player's race (qx field 1 = races mask, 0/nil = all).
@@ -92,27 +145,22 @@ end
 
 -- Who gives a quest (creature or object name), or nil.
 function FDB.QuestGiver(id)
-	local db = FDB.Get()
-	if not (db and db.qg) then return nil end
-	local g = db.qg[id] and db.qg[id][1]
-	if type(g) ~= "string" then return nil end
-	local kind, gid = g:sub(1, 1), tonumber(g:sub(2))
-	if kind == "c" then return db.npc and db.npc[gid] and db.npc[gid][1] end
-	if kind == "o" then return db.obj and db.obj[gid] and db.obj[gid][1] end
-	return nil
+	return Lookup("qg", id, function(db)
+		local g = db.qg and db.qg[id] and db.qg[id][1]
+		if type(g) ~= "string" then return nil end
+		local kind, gid = g:sub(1, 1), tonumber(g:sub(2))
+		if kind == "c" then return db.npc and db.npc[gid] and db.npc[gid][1] end
+		if kind == "o" then return db.obj and db.obj[gid] and db.obj[gid][1] end
+		return nil
+	end)
 end
 
 -- The player's chain leading to a quest (only when there is more than the quest itself):
 -- { chain = quest IDs in order, done = steps done, next = index of the first open step,
 --   step = the open step in the quest log (see ns.QuestStep) or nil }.
-local chains, chainsDb = {}, nil
 function FDB.ChainInfo(id)
-	local db = FDB.Get()
-	if not db then return nil end
-	if db ~= chainsDb then chains, chainsDb = {}, db end
-	if not chains[id] then chains[id] = FDB.QuestChain(id) or {} end
-	local chain = chains[id]
-	if #chain < 2 then return nil end
+	local chain = Lookup("ch", id, function() return FDB.QuestChain(id) or {} end)
+	if not chain or #chain < 2 then return nil end
 	local done, nextStep = 0, nil
 	for i, q in ipairs(chain) do
 		if ns.QuestDone and ns.QuestDone(q) then done = done + 1 elseif not nextStep then nextStep = i end

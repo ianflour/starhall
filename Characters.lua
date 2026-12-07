@@ -401,22 +401,49 @@ local function Fingerprint(c)
 	return table.concat(parts, ",")
 end
 
+-- What changed since the last check. Only those parts are read again: a bag update reads
+-- the bags, not talents, gear and recipes too (all of it in one frame showed as a hitch).
+local dirty = { all = true }
+local SECTION_OF = {
+	PLAYER_EQUIPMENT_CHANGED = "gear", SKILL_LINES_CHANGED = "profs", PLAYER_LEVEL_UP = "gear",
+	QUEST_TURNED_IN = "att", QUEST_ACCEPTED = "att", QUEST_REMOVED = "att", QUEST_LOG_UPDATE = "att",
+	BAG_UPDATE_DELAYED = "own", UPDATE_INSTANCE_INFO = "lock",
+	TRAIT_CONFIG_UPDATED = "spec", ACTIVE_TALENT_GROUP_CHANGED = "spec", PLAYER_TALENT_UPDATE = "spec",
+}
+Chars.SECTION_OF = SECTION_OF -- tests
+local sentSnap, sentPrint -- the last snapshot sent, and its fingerprint
+
 function Chars.Broadcast(force)
 	if (ns.Demo and ns.Demo.active) then return end
 	local me = ns.Me()
 	if not (ns.g and me) then return end
-	local att, prog = CollectAttunements()
-	local gs, complete = GearScore()
-	if not complete then Chars.ScheduleRetry() end -- some item info not cached yet
-	local profs = CollectProfessions()
 	local cur = ns.g.chars[me]
-	local snap = {
-		level = UnitLevel("player"), ilvl = ItemLevel(), gs = gs, profs = profs,
-		att = att, prog = prog, spec = CollectSpecs(), rcp = ns.Recipes.Collect(profs),
-		own = ns.Prep.Collect(cur and cur.own), lock = Chars.CollectLockouts(), u = ns.Now(), by = me,
-	}
-	if not force and cur and Fingerprint(cur) == Fingerprint(snap) then return end
+	local all = force or dirty.all or not cur or cur.by ~= me
+	local function Need(section) return all or dirty[section] end
+	local snap = { level = UnitLevel("player"), ilvl = ItemLevel(), u = ns.Now(), by = me }
+	if Need("att") then snap.att, snap.prog = CollectAttunements() else snap.att, snap.prog = cur.att, cur.prog end
+	if Need("gear") then
+		local gs, complete = GearScore()
+		snap.gs = gs
+		if not complete then Chars.ScheduleRetry() end -- some item info not cached yet
+	else
+		snap.gs = cur.gs
+	end
+	if Need("profs") then
+		snap.profs = CollectProfessions()
+		snap.rcp = ns.Recipes.Collect(snap.profs)
+	else
+		snap.profs, snap.rcp = cur.profs, cur.rcp
+	end
+	if Need("spec") then snap.spec = CollectSpecs() else snap.spec = cur.spec end
+	if Need("own") then snap.own = ns.Prep.Collect(cur and cur.own) else snap.own = cur.own end
+	if Need("lock") then snap.lock = Chars.CollectLockouts() else snap.lock = cur.lock end
+	wipe(dirty)
+	local fp = Fingerprint(snap)
+	local before = (cur == sentSnap and sentPrint) or (cur and Fingerprint(cur))
+	if not force and before == fp then return end
 	ns.g.chars[me] = snap
+	sentSnap, sentPrint = snap, fp
 	ns.Comm.Send("GUILD", ns.Comm.EncChar(me, snap))
 	ns.Fire("DATA")
 end
@@ -425,7 +452,8 @@ end
 -- check every 10 s, and Broadcast only sends when something actually changed.
 -- Never collects in combat: the check waits until combat ends.
 local timer, afterCombat
-local function Schedule()
+local function Schedule(section)
+	if section then dirty[section] = true end -- nil: just run the pending check
 	if timer then return end
 	timer = C_Timer.NewTimer(10, function()
 		timer = nil
@@ -434,14 +462,14 @@ local function Schedule()
 	end)
 end
 
-Chars.RequestUpdate = Schedule -- e.g. after a profession window scan
+function Chars.RequestUpdate() Schedule("profs") end -- e.g. after a profession window scan
 
 -- Item info arrives asynchronously after login; retry a few times for a complete GearScore.
 local retries = 0
 function Chars.ScheduleRetry()
 	if retries >= 5 then return end
 	retries = retries + 1
-	Schedule()
+	Schedule("gear")
 end
 
 function Chars.Init()
@@ -458,7 +486,7 @@ function Chars.Init()
 	f:SetScript("OnEvent", function(_, event)
 		if event == "BOSS_KILL" then
 			if RequestRaidInfo then RequestRaidInfo() end -- the new kill arrives with UPDATE_INSTANCE_INFO
-		elseif event ~= "PLAYER_REGEN_ENABLED" then Schedule()
+		elseif event ~= "PLAYER_REGEN_ENABLED" then Schedule(SECTION_OF[event])
 		elseif afterCombat then afterCombat = false; Schedule() end
 	end)
 end
@@ -471,7 +499,7 @@ function Chars.EnsureChains()
 	for _, a in ipairs(ns.ATTUNEMENTS) do
 		if not ChainFor(a, false) and ChainFor(a, true) then added = true end
 	end
-	if added then Chars.Broadcast(false) end
+	if added then dirty.att = true; Chars.Broadcast(false) end
 end
 
 ---------------------------------------------------------------------------
@@ -613,7 +641,7 @@ local function AttTooltip(owner, a, name)
 	if a.note then GameTooltip:AddLine(ns.AttNote(a), 1, 1, 1, true) end
 	local c = ns.GetChar(name)
 	local isMe = name == ns.Me()
-	if ns.FDB.Get() then
+	if ns.FDB.Available() then -- saved answers; ForeverDB loads only for one not seen before
 		for _, id in ipairs(a.items or {}) do
 			local itemName, quality, icon = ns.FDB.Item(id)
 			if itemName then

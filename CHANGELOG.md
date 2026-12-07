@@ -1,5 +1,11 @@
 # Starhall
 
+## 2.7.1
+
+- **Fewer stutters:** your character's info for the guild (gear, talents, professions, attunements, raid items, raid IDs) is no longer all read again in one go after every bag or quest log change. Only the part that changed is read: looting reads your bags, a talent change reads your talents.
+- **ForeverDB loads far less often:** quest and item names, quest givers and quest chains that Starhall looked up are remembered between sessions. Hovering attunements, Raid Prep items or recipe sources no longer has to load ForeverDB (a short freeze, then several MB kept in memory) once they've been looked up. They're looked up again after a ForeverDB update.
+- Recipe and item sources updated from ForeverDB 2026.12.06.
+
 ## 2.7.0
 
 - **Professions: auction house.** While the auction house is open, every material and the crafted item get a magnifier button that searches for them. With Auctionator installed, the search uses Auctionator, and the magnifier on the Materials heading searches for all materials at once.
