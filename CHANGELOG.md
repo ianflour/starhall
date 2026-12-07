@@ -1,5 +1,11 @@
 # Starhall
 
+## 2.7.0
+
+- **Professions: auction house.** While the auction house is open, every material and the crafted item get a magnifier button that searches for them. With Auctionator installed, the search uses Auctionator, and the magnifier on the Materials heading searches for all materials at once.
+- **Material prices:** each material shows what the amount you need costs at the auction house, and the Materials heading shows the total. Hover a material for the price of one. Prices come from Auctionator's scans or, without Auctionator, from your own auction house searches (kept for 30 days).
+- **Fixed:** opening Starhall could show an error from the Events tab (`Events.lua:672: attempt to index field 'draft'`).
+
 ## 2.6.0
 
 - **Link items in chat:** shift-click an item or recipe anywhere in Starhall (Professions, Raid Prep, Trade, and the detail headers) to put its link in chat. Ctrl-click opens the dressing room.

@@ -309,6 +309,48 @@ local function ListPanel(page, cols, onSort, init)
 	return W.ColumnList(page, cols, onSort, 20, init)
 end
 
+-- A magnifier that searches the auction house (Auctionator when installed) for an item or a list.
+local searchFor = setmetatable({}, { __mode = "k" }) -- button -> item ID or list of item IDs
+local function SearchButton(parent)
+	local b = CreateFrame("Button", nil, parent)
+	b:SetSize(14, 14)
+	b:SetNormalTexture("Interface\\Common\\UI-Searchbox-Icon")
+	b:SetHighlightTexture("Interface\\Common\\UI-Searchbox-Icon", "ADD")
+	b:SetScript("OnClick", function(self) if searchFor[self] then ns.AH.Search(searchFor[self]) end end)
+	b:SetScript("OnLeave", GameTooltip_Hide)
+	b:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		local items = searchFor[self]
+		local many = type(items) == "table" and #items > 1
+		if ns.AH.Auctionator() then
+			GameTooltip:SetText(many and L["Search all materials with Auctionator"] or L["Search the auction house with Auctionator"], 1, 1, 1)
+		else
+			GameTooltip:SetText(L["Search the auction house"], 1, 1, 1)
+		end
+		GameTooltip:Show()
+	end)
+	b:Hide()
+	return b
+end
+
+-- Shows the magnifier for `items` (an item ID or a list) while the auction house is open.
+local function ShowSearch(b, items)
+	searchFor[b] = items
+	local show = items ~= nil and ns.AH.IsOpen()
+	if show and type(items) == "table" and #items > 1 and not ns.AH.Auctionator() then show = false end
+	b:SetShown(show)
+	return show
+end
+
+-- Price lines under an item tooltip.
+local function AddPriceLines(item)
+	local price, from = ns.AH.TooltipLines(item)
+	if price then
+		GameTooltip:AddLine(price, 1, 1, 1)
+		GameTooltip:AddLine(from, 0.6, 0.6, 0.6, true)
+	end
+end
+
 function Profs:Build(page)
 	self.page = page
 
@@ -408,8 +450,10 @@ function Profs:Build(page)
 	d.icon:SetPoint("TOPLEFT")
 	d.title = W.Label(d.head, "", "GameFontNormalLarge")
 	d.title:SetPoint("TOPLEFT", d.icon, "TOPRIGHT", 8, -1)
-	d.title:SetPoint("RIGHT")
+	d.title:SetPoint("RIGHT", -20, 0)
 	d.title:SetWordWrap(false)
+	d.search = SearchButton(d.head)
+	d.search:SetPoint("TOPRIGHT", 0, -2)
 	d.sub = W.Label(d.head, "", "GameFontHighlightSmall")
 	d.sub:SetPoint("TOPLEFT", d.title, "BOTTOMLEFT", 0, -4)
 	d.sub:SetPoint("RIGHT")
@@ -511,19 +555,31 @@ end
 
 function Profs:InitDetailRow(row, data)
 	if not row.text then
+		row.search = SearchButton(row)
+		row.search:SetPoint("RIGHT", -4, 0)
+		row.price = W.Label(row, "", "GameFontHighlightSmall", "RIGHT")
+		row.price:SetWordWrap(false)
 		row.text = W.Label(row, "", "GameFontHighlightSmall")
 		row.text:SetPoint("LEFT", 6, 0)
-		row.text:SetPoint("RIGHT", -6, 0)
+		row.text:SetPoint("RIGHT", row.price, "LEFT", -6, 0)
 		row.text:SetWordWrap(false)
 	end
 	row.Selected:Hide()
 	row:SetScript("OnClick", nil)
 	row:SetScript("OnLeave", GameTooltip_Hide)
+	local searching = ShowSearch(row.search, data.search)
+	row.price:SetPoint("RIGHT", row, "RIGHT", searching and -22 or -6, 0)
+	row.price:SetText(data.price or "")
 	if data.header then
 		row.Stripe:Hide()
 		row.text:SetFontObject(GameFontNormal)
 		row.text:SetText(data.header)
-		row:SetScript("OnEnter", nil)
+		row:SetScript("OnEnter", data.tip and function(r)
+			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
+			GameTooltip:SetText(data.tip[1], 1, 1, 1)
+			for i = 2, #data.tip do GameTooltip:AddLine(data.tip[i], nil, nil, nil, true) end
+			GameTooltip:Show()
+		end or nil)
 		return
 	end
 	row.text:SetFontObject(GameFontHighlightSmall)
@@ -547,6 +603,7 @@ function Profs:InitDetailRow(row, data)
 		row:SetScript("OnEnter", function(r)
 			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
 			GameTooltip:SetItemByID(data.item)
+			AddPriceLines(data.item)
 			if data.want and ns.Trade then GameTooltip:AddLine(L["Click to post it as wanted on the trade board."], 0.2, 1, 0.2, true) end
 			GameTooltip:Show()
 		end)
@@ -801,22 +858,39 @@ function Profs:ShowRecipe(index)
 	if not icon and C_Spell and C_Spell.GetSpellTexture then icon = C_Spell.GetSpellTexture(r.id) end
 	d.icon:SetTexture(icon or 134400)
 	d.title:SetText(R.Colored(r))
-	d.sub:SetText(("%s %s %d  ·  %s"):format(R.ProfIcon(r.line), R.ProfName(r.line), r.learn, CAT_LABEL[r.cat]))
-	d.head:SetScript("OnEnter", function(h) RecipeTooltip(h, r) end)
+	local sub = ("%s %s %d  ·  %s"):format(R.ProfIcon(r.line), R.ProfName(r.line), r.learn, CAT_LABEL[r.cat])
+	local own = r.item and ns.AH.Price(r.item)
+	if own then sub = sub .. "  ·  " .. (L["Auction: %s"]):format(ns.AH.Money(own)) end
+	d.sub:SetText(sub)
+	ShowSearch(d.search, r.item)
+	d.head:SetScript("OnEnter", function(h) RecipeTooltip(h, r); if r.item then AddPriceLines(r.item); GameTooltip:Show() end end)
 
 	local rows, crafters = {}, SortPeople({ unpack(index.crafters[r.id] or {}) })
 	-- Materials, from the game by recipe ID (names in the client's language).
 	local mats = R.Reagents(r.id)
 	if mats then
-		rows[#rows + 1] = { header = L["Materials"] }
+		local head = { header = L["Materials"] }
+		rows[#rows + 1] = head
+		local total, missing, all = 0, {}, {}
 		for _, m in ipairs(mats) do
 			local name = ns.ItemName(m[1]) or GRAY_FONT_COLOR:WrapTextInColorCode("...") -- redrawn when loaded
 			local matIcon = C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(m[1]) or 134400
 			local have = C_Item and C_Item.GetItemCount and C_Item.GetItemCount(m[1], true) or 0
 			local count = have >= m[2] and GREEN_FONT_COLOR:WrapTextInColorCode(("%d/%d"):format(have, m[2]))
 				or ("%d/%d"):format(have, m[2])
+			local unit = ns.AH.Price(m[1])
+			if unit then total = total + unit * m[2] else missing[#missing + 1] = ns.ItemName(m[1]) or ("#" .. m[1]) end
+			all[#all + 1] = m[1]
 			rows[#rows + 1] = { text = ("|T%s:14:14|t %s  %s"):format(matIcon, name, count), item = m[1],
-				want = math.max(1, m[2] - have) }
+				want = math.max(1, m[2] - have), search = m[1], price = unit and ns.AH.Money(unit * m[2]) or nil }
+		end
+		-- The header: what all the materials cost at the auction house, and a search for all of them.
+		head.search = #all > 0 and all or nil
+		if total > 0 then
+			head.price = ns.AH.Money(total)
+			head.tip = { L["Auction price of the materials"] }
+			if #missing > 0 then head.tip[2] = (L["No auction price yet for: %s"]):format(table.concat(missing, ", ")) end
+			head.tip[#head.tip + 1] = L["Prices come from Auctionator, or from your own auction house searches."]
 		end
 	end
 	AddSourceRows(rows, r.id)

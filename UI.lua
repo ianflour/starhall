@@ -137,6 +137,7 @@ function UI:Build()
 
 	ns.On("DATA", function() self:MarkDirty() end)
 	ns.On("NAMES", function() self:MarkDirty() end) -- item/quest names the game just loaded
+	ns.On("AH", function() self:MarkDirty() end) -- auction house opened/closed, new prices
 	local ev = CreateFrame("Frame")
 	ev:RegisterEvent("PLAYER_GUILD_UPDATE")
 	ev:RegisterEvent("GUILD_ROSTER_UPDATE")

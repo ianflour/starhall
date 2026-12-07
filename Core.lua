@@ -704,6 +704,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		if ns.Chars then ns.Chars.Init() end
 		if ns.Polls then ns.Polls.Init() end
 		if ns.Trade then ns.Trade.Init() end
+		if ns.AH then ns.AH.Init() end
 		if ns.Gamble then ns.Gamble.Init() end
 		if ns.TTT then ns.TTT.Init() end
 		if ns.Ships then ns.Ships.Init() end

@@ -669,8 +669,9 @@ function Events:BuildCreate(d)
 		dd:SetupMenu(function(_, root) fill(root) end)
 		return dd
 	end
-	local function Is(field) return function(val) return self.draft[field] == val end end
-	local function Set(field) return function(val) self.draft[field] = val end end
+	-- The menu is built when the dropdown is set up, before there is a draft: nothing is picked then.
+	local function Is(field) return function(val) return self.draft ~= nil and self.draft[field] == val end end
+	local function Set(field) return function(val) if self.draft then self.draft[field] = val end end end
 
 	local top = Row(L["Title"])
 	v.titleBox = W.EditBox(v, 190, 31)

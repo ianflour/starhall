@@ -49,6 +49,7 @@ ForeverDB.lua
 Widgets.lua
 Roster.lua
 Characters.lua
+Auction.lua
 RecipeData.lua
 RecipeSources.lua
 Professions.lua
