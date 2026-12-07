@@ -579,8 +579,8 @@ T["Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; mele
 	"可能（解析）：Thorns Aura（受到的伤害降低99%，反射伤害；近战攻击者受到自然伤害）、Enfeeble（诅咒：10秒后造成的伤害降低25%）、Bloom（毒）、Wither（移动、攻击和施法速度降低30%）、Faerie Fire。请驱散诅咒和毒。"
 T["Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot."] =
 	"可能是他的（文件中的猎人法术）：Freezing Arrow（陷阱3秒后激活：昏迷6秒，冰面减速35%）、Multi-Shot（锥形）、Aimed Shot。"
-T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail."] =
-	"解析：Unnerving Mist（只能看到近处）、Beseech the Mists（召唤 Mist-Forgotten Horrors，在他附近每秒治疗10%：把它们拉开）、Revolting Strike（受到的物理伤害提高10%，45秒）、Gruesome Wail。"
+T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail. The healing is Renewing Fog."] =
+	"解析：Unnerving Mist（只能看到近处）、Beseech the Mists（召唤 Mist-Forgotten Horrors，在他附近每秒治疗10%：把它们拉开）、Revolting Strike（受到的物理伤害提高10%，45秒）、Gruesome Wail。 治疗来自 Renewing Fog。"
 T["Undead? (crocolisk)"] = "亡灵？（鳄鱼）"
 T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
 	"解析：Rotting Spit（持续自然伤害）、Unstable Possession（造成的伤害+5%，受到的伤害+20%）。"
@@ -604,8 +604,8 @@ T["+40 fire damage: Elder Minderel takes 25% more while frozen"] = "+40火焰伤
 T["Dustwallow Marsh. Every member needs the"] = "尘泥沼泽。每位成员都需要"
 T["Drakefire Amulet in their bags to enter."] = "在背包中携带龙火护符才能进入。"
 T["Three phases: fire breaths, fireballs, fear."] = "三个阶段：火焰吐息、火球、恐惧。"
-T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions."] =
-	"第一阶段：坦克和火焰吐息。第二阶段：飞上天空，火球和雏龙。第三阶段：深呼吸、低沉咆哮（恐惧）、岩浆喷发。"
+T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions. Datamined: Summon Lair Guard, probably the Onyxian Lair Guards (Blast Nova and Ignite Weapon: fire damage around them)."] =
+	"第一阶段：坦克和火焰吐息。第二阶段：飞上天空，火球和雏龙。第三阶段：深呼吸、低沉咆哮（恐惧）、岩浆喷发。 游戏数据：Summon Lair Guard，可能是奥妮克希亚的巢穴卫士（Blast Nova 和 Ignite Weapon：周围的火焰伤害）。"
 
 -- Tic-tac-toe
 T["Tic-tac-toe"] = "井字棋"

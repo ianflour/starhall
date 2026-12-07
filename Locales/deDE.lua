@@ -553,8 +553,8 @@ T["Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; mele
 	"Wahrscheinlich (ausgelesen): Thorns Aura (99% weniger erlittener Schaden, wirft Schaden zurück; Nahkämpfer erleiden Naturschaden), Enfeeble (Fluch: nach 10 Sek. 25% weniger verursachter Schaden), Bloom (Gift), Wither (30% langsamer bewegen, angreifen und zaubern), Faerie Fire. Flüche und Gifte entfernen."
 T["Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot."] =
 	"Wohl seine (Jägerzauber in den Dateien): Freezing Arrow (Fallen scharf nach 3 Sek.: 6 Sek. Betäubung, Eis verlangsamt um 35%), Multi-Shot (Kegel), Aimed Shot."
-T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail."] =
-	"Ausgelesen: Unnerving Mist (man sieht nur, was nah ist), Beseech the Mists (ruft Mist-Forgotten Horrors, die nahe bei ihm 10% pro Sek. heilen: wegziehen), Revolting Strike (+10% erlittener körperlicher Schaden, 45 Sek.), Gruesome Wail."
+T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail. The healing is Renewing Fog."] =
+	"Ausgelesen: Unnerving Mist (man sieht nur, was nah ist), Beseech the Mists (ruft Mist-Forgotten Horrors, die nahe bei ihm 10% pro Sek. heilen: wegziehen), Revolting Strike (+10% erlittener körperlicher Schaden, 45 Sek.), Gruesome Wail. Die Heilung ist Renewing Fog."
 T["Undead? (crocolisk)"] = "Untoter? (Krokilisk)"
 T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
 	"Ausgelesen: Rotting Spit (Naturschaden über Zeit), Unstable Possession (+5% verursachter, +20% erlittener Schaden)."
@@ -581,7 +581,7 @@ T["+40 fire damage: Elder Minderel takes 25% more while frozen"] =
 T["Dustwallow Marsh. Every member needs the"] = "Düstermarschen. Jedes Mitglied braucht das"
 T["Drakefire Amulet in their bags to enter."] = "Drachenfeueramulett in der Tasche."
 T["Three phases: fire breaths, fireballs, fear."] = "Drei Phasen: Feueratem, Feuerbälle, Furcht."
-T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions."] = "Phase 1: Tank & Feueratem. Phase 2: in der Luft, Feuerbälle und Welpen. Phase 3: Tiefer Atem, Dröhnendes Gebrüll (Furcht), Lavaausbrüche."
+T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions. Datamined: Summon Lair Guard, probably the Onyxian Lair Guards (Blast Nova and Ignite Weapon: fire damage around them)."] = "Phase 1: Tank & Feueratem. Phase 2: in der Luft, Feuerbälle und Welpen. Phase 3: Tiefer Atem, Dröhnendes Gebrüll (Furcht), Lavaausbrüche. Aus den Spieldaten: Summon Lair Guard, wohl die Onyxianischen Hortwachen (Blast Nova und Ignite Weapon: Feuerschaden um sie herum)."
 -- Tic-tac-toe
 T["Tic-tac-toe"] = "Tic-Tac-Toe"
 T["Computer"] = "Computer"

@@ -1,5 +1,11 @@
 # Starhall
 
+## 2.7.2
+
+- **Raid Prep, Onyxia:** the game files now include Summon Lair Guard, probably the Onyxian Lair Guards, with Blast Nova and Ignite Weapon (fire damage around them). It's in Onyxia's boss note.
+- **Raid Prep, Old Gloomlurker:** the note now names Renewing Fog, the effect that heals his adds near him.
+- Recipe and item sources updated from ForeverDB 2026.12.07 (drop chances).
+
 ## 2.7.1
 
 - **Fewer stutters:** your character's info for the guild (gear, talents, professions, attunements, raid items, raid IDs) is no longer all read again in one go after every bag or quest log change. Only the part that changed is read: looting reads your bags, a talent change reads your talents.

@@ -135,7 +135,7 @@ Prep.RAIDS = {
 			{ "Ancient of Decay", "Elemental? Undead?", "An ancient of decay: expect disease or nature damage (no abilities datamined yet)." },
 			{ "Time-Lost Battalion", "Humanoid?", "Datamined: Time-Lost Arrow." },
 			{ "Sylvestris Dusksong", "Humanoid? (night elf)", "Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken). Likely hers: Rain of Arrows, Ricochet, Charged Shot; Stormwraith's Storm Leap slows by 30%." },
-			{ "Old Gloomlurker", "Beast? Undead?", "Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail." },
+			{ "Old Gloomlurker", "Beast? Undead?", "Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail. The healing is Renewing Fog." },
 			{ "Gharalis the Abyssal", "Undead? (crocolisk)", "Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)." },
 			{ "Kathris the Haunted", "Undead?", "Datamined: Soul Rip (dispelling it sends a Phantasm to Kathris), Fractured Soul (2 sec stun), Soul Tether (souls that reach her deal shadow damage around her), Soul Vigor (+5% shadow damage per soul), Aura of Fear. Probably: Cause Insanity (mind control)." },
 			{ "Anara Chillwind", "Humanoid? (night elf)", "Datamined: Lunar and Umbral Mark (on removal: a slowing star, or a void that kills on touch), Lunar and Umbral Fire (burst when they end), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Moonwells empower players inside. Spread out." },
@@ -175,7 +175,7 @@ Prep.RAIDS = {
 			"Three phases: fire breaths, fireballs, fear.",
 		},
 		bosses = {
-			{ "Onyxia", "Dragonkin", "Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions." },
+			{ "Onyxia", "Dragonkin", "Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions. Datamined: Summon Lair Guard, probably the Onyxian Lair Guards (Blast Nova and Ignite Weapon: fire damage around them)." },
 		},
 		consumables = Join({
 			{ r = { 17574 }, note = "breaths & fireballs" },

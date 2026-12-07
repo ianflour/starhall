@@ -607,8 +607,8 @@ T["Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; mele
 	"Вероятно (извлечено): Thorns Aura (на 99% меньше получаемого урона, отражает урон; атакующие в ближнем бою получают урон от сил природы), Enfeeble (проклятие: через 10 сек. на 25% меньше наносимого урона), Bloom (яд), Wither (на 30% медленнее движение, атаки и заклинания), Faerie Fire. Снимайте проклятия и яды."
 T["Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot."] =
 	"Вероятно, его (охотничьи заклинания в файлах): Freezing Arrow (ловушки срабатывают через 3 сек.: оглушение на 6 сек., лёд замедляет на 35%), Multi-Shot (конус), Aimed Shot."
-T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail."] =
-	"Извлечено: Unnerving Mist (видно только то, что рядом), Beseech the Mists (призывает Mist-Forgotten Horrors, которые рядом с ним лечатся на 10% в сек.: уводите их), Revolting Strike (+10% получаемого физического урона, 45 сек.), Gruesome Wail."
+T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail. The healing is Renewing Fog."] =
+	"Извлечено: Unnerving Mist (видно только то, что рядом), Beseech the Mists (призывает Mist-Forgotten Horrors, которые рядом с ним лечатся на 10% в сек.: уводите их), Revolting Strike (+10% получаемого физического урона, 45 сек.), Gruesome Wail. Лечение даёт Renewing Fog."
 T["Undead? (crocolisk)"] = "Нежить? (кроколиск)"
 T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
 	"Извлечено: Rotting Spit (периодический урон от сил природы), Unstable Possession (+5% наносимого урона, +20% получаемого урона)."
@@ -635,8 +635,8 @@ T["Dustwallow Marsh. Every member needs the"] = "Пылевые топи. Каж
 T["Drakefire Amulet in their bags to enter."] = "Амулет драконьего огня в сумках для входа."
 T["Three phases: fire breaths, fireballs, fear."] =
 	"Три фазы: огненное дыхание, огненные шары, страх."
-T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions."] =
-	"Фаза 1: танк и огненное дыхание. Фаза 2: в воздухе, огненные шары и дракончики. Фаза 3: Глубокий вдох, Громогласный рык (страх), извержения лавы."
+T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions. Datamined: Summon Lair Guard, probably the Onyxian Lair Guards (Blast Nova and Ignite Weapon: fire damage around them)."] =
+	"Фаза 1: танк и огненное дыхание. Фаза 2: в воздухе, огненные шары и дракончики. Фаза 3: Глубокий вдох, Громогласный рык (страх), извержения лавы. Из файлов игры: Summon Lair Guard, вероятно, стражи логова Ониксии (Blast Nova и Ignite Weapon: урон от огня вокруг них)."
 
 -- Tic-tac-toe
 T["Tic-tac-toe"] = "Крестики-нолики"

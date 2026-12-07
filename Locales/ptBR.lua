@@ -580,8 +580,8 @@ T["Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; mele
 	"Provável (extraído): Thorns Aura (99% menos dano recebido, reflete dano; atacantes corpo a corpo sofrem dano de natureza), Enfeeble (maldição: 25% menos dano causado após 10 s), Bloom (veneno), Wither (movimento, ataques e conjurações 30% mais lentos), Faerie Fire. Removam maldições e venenos."
 T["Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot."] =
 	"Provavelmente dele (feitiços de caçador nos arquivos): Freezing Arrow (armadilhas armam após 3 s: atordoa 6 s, o gelo deixa 35% mais lento), Multi-Shot (cone), Aimed Shot."
-T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail."] =
-	"Extraído: Unnerving Mist (você só vê o que está perto), Beseech the Mists (invoca Mist-Forgotten Horrors, curados em 10% por s perto dele: afaste-os), Revolting Strike (+10% de dano físico recebido, 45 s), Gruesome Wail."
+T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail. The healing is Renewing Fog."] =
+	"Extraído: Unnerving Mist (você só vê o que está perto), Beseech the Mists (invoca Mist-Forgotten Horrors, curados em 10% por s perto dele: afaste-os), Revolting Strike (+10% de dano físico recebido, 45 s), Gruesome Wail. A cura é Renewing Fog."
 T["Undead? (crocolisk)"] = "Morto-vivo? (crocolisco)"
 T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
 	"Extraído: Rotting Spit (dano de natureza ao longo do tempo), Unstable Possession (+5% de dano causado, +20% de dano recebido)."
@@ -607,8 +607,8 @@ T["+40 fire damage: Elder Minderel takes 25% more while frozen"] =
 T["Dustwallow Marsh. Every member needs the"] = "Pântano Vadeoso. Todo membro precisa do"
 T["Drakefire Amulet in their bags to enter."] = "Amuleto de Fogo Dracônico nas bolsas para entrar."
 T["Three phases: fire breaths, fireballs, fear."] = "Três fases: sopros de fogo, bolas de fogo, medo."
-T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions."] =
-	"Fase 1: tanque e sopro de fogo. Fase 2: no ar, bolas de fogo e dragonetes. Fase 3: Sopro Profundo, Rugido Ressonante (medo), erupções de lava."
+T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions. Datamined: Summon Lair Guard, probably the Onyxian Lair Guards (Blast Nova and Ignite Weapon: fire damage around them)."] =
+	"Fase 1: tanque e sopro de fogo. Fase 2: no ar, bolas de fogo e dragonetes. Fase 3: Sopro Profundo, Rugido Ressonante (medo), erupções de lava. Dos arquivos do jogo: Summon Lair Guard, provavelmente os guardas do covil de Onyxia (Blast Nova e Ignite Weapon: dano de fogo ao redor deles)."
 
 -- Tic-tac-toe
 T["Tic-tac-toe"] = "Jogo da velha"

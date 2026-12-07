@@ -585,8 +585,8 @@ T["Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; mele
 	"Probable (extrait) : Thorns Aura (99 % de dégâts subis en moins, renvoie les dégâts ; les attaquants au corps à corps subissent des dégâts de nature), Enfeeble (malédiction : 25 % de dégâts infligés en moins après 10 s), Bloom (poison), Wither (déplacement, attaques et incantations 30 % plus lents), Faerie Fire. Retirez malédictions et poisons."
 T["Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot."] =
 	"Probablement les siens (sorts de chasseur dans les fichiers) : Freezing Arrow (pièges armés après 3 s : étourdit 6 s, la glace ralentit de 35 %), Multi-Shot (cône), Aimed Shot."
-T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail."] =
-	"Extrait : Unnerving Mist (on ne voit que ce qui est proche), Beseech the Mists (invoque des Mist-Forgotten Horrors, soignés de 10 % par s près de lui : éloignez-les), Revolting Strike (+10 % de dégâts physiques subis, 45 s), Gruesome Wail."
+T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail. The healing is Renewing Fog."] =
+	"Extrait : Unnerving Mist (on ne voit que ce qui est proche), Beseech the Mists (invoque des Mist-Forgotten Horrors, soignés de 10 % par s près de lui : éloignez-les), Revolting Strike (+10 % de dégâts physiques subis, 45 s), Gruesome Wail. Le soin vient de Renewing Fog."
 T["Undead? (crocolisk)"] = "Mort-vivant ? (crocilisque)"
 T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
 	"Extrait : Rotting Spit (dégâts de nature sur la durée), Unstable Possession (+5 % de dégâts infligés, +20 % de dégâts subis)."
@@ -614,8 +614,8 @@ T["+40 fire damage: Elder Minderel takes 25% more while frozen"] =
 T["Dustwallow Marsh. Every member needs the"] = "Marécage d'Âprefange. Chaque membre a besoin de"
 T["Drakefire Amulet in their bags to enter."] = "l'Amulette de feu draconique dans ses sacs pour entrer."
 T["Three phases: fire breaths, fireballs, fear."] = "Trois phases : souffles de feu, boules de feu, peur."
-T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions."] =
-	"Phase 1 : tank & souffle de feu. Phase 2 : en vol, boules de feu et dragonnets. Phase 3 : Souffle profond, Rugissement puissant (peur), éruptions de lave."
+T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions. Datamined: Summon Lair Guard, probably the Onyxian Lair Guards (Blast Nova and Ignite Weapon: fire damage around them)."] =
+	"Phase 1 : tank & souffle de feu. Phase 2 : en vol, boules de feu et dragonnets. Phase 3 : Souffle profond, Rugissement puissant (peur), éruptions de lave. Données du jeu : Summon Lair Guard, sans doute les gardes du repaire onyxien (Blast Nova et Ignite Weapon : dégâts de feu autour d'eux)."
 
 -- Tic-tac-toe
 T["Tic-tac-toe"] = "Morpion"
