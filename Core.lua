@@ -210,6 +210,13 @@ end
 function ns.SpecialFrame(name)
 	keepNames[#keepNames + 1] = name
 	if not loading then tinsert(UISpecialFrames, name) end
+	-- The template's close button calls HideUIPanel, which the game blocks in combat.
+	-- These windows aren't protected, so a plain Hide works there too (like Escape).
+	local f = _G[name]
+	local close = f and (f.CloseButton or _G[name .. "CloseButton"])
+	if type(close) == "table" and close.SetScript then
+		close:SetScript("OnClick", function() f:Hide() end)
+	end
 end
 
 local function LoadingStarts()

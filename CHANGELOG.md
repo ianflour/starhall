@@ -1,5 +1,10 @@
 # Starhall
 
+## 2.7.4
+
+- **Closing in combat:** the window's close button (X) now works in combat too. Before, only Escape did. This applies to every Starhall window.
+- **Closes when a fight starts:** the Starhall window now closes itself when you enter combat, so it's never in the way of a fight.
+
 ## 2.7.3
 
 - **Raid Prep, new consumables:** all three raids now list Forever's new elixirs: Phalanx, Grizzly, Ferocity, Cunning, Owl, Nature Power, Greater Cleric's, Greater Mageblood, Sages and Whale. They also list the 30-second Frenzy, Spellblasting and Mender's potions. Barrow Deeps and Hyjal Summit also list the Potions of Beast Slaying and Elemental Purging. The Professions tab tracks the new recipes.

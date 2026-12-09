@@ -144,6 +144,14 @@ function UI:Build()
 	ev:SetScript("OnEvent", function() if f:IsShown() then self:UpdateGuild() end end)
 end
 
+-- Entering combat closes the window, so it is never in the way of a fight.
+local combat = CreateFrame("Frame")
+combat:RegisterEvent("PLAYER_REGEN_DISABLED")
+combat:SetScript("OnEvent", function()
+	local f = UI.frame
+	if f and f:IsShown() then f:Hide() end
+end)
+
 -- Portrait: the guild's tabard, like the guild window (stock icon until/unless it has one).
 function UI:BuildPortrait(f)
 	local o = CreateFrame("Frame", nil, f)
