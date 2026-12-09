@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.7.5
+
+- **Raids & Events, switching your answer:** you can now switch between Tentative and Accepted on a guild sign-up event. Before, Accept did nothing once you had answered Tentative. The button for the answer you already gave is greyed out, so the other choices are clear. On sign-up events the third button is now Remove, which takes you off the list, as in the game's calendar.
+
 ## 2.7.4
 
 - **Closing in combat:** the window's close button (X) now works in combat too. Before, only Escape did. This applies to every Starhall window.

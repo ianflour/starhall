@@ -470,8 +470,9 @@ function Events:BuildEvent(d)
 	v.tentative:SetPoint("LEFT", v.accept, "RIGHT", 4, 0)
 	v.decline = W.Button(v, DECLINE or "Decline", 92)
 	v.decline:SetPoint("LEFT", v.tentative, "RIGHT", 4, 0)
-	v.tentative:SetScript("OnClick", function() self:Respond(C_Calendar.EventTentative) end)
-	v.decline:SetScript("OnClick", function() self:Respond(C_Calendar.EventDecline) end)
+	v.accept:SetScript("OnClick", function() self:Respond("yes") end)
+	v.tentative:SetScript("OnClick", function() self:Respond("maybe") end)
+	v.decline:SetScript("OnClick", function() self:Respond("no") end)
 end
 
 function Events:InitInviteRow(row, data)
@@ -497,6 +498,7 @@ end
 
 function Events:Select(data)
 	self.creating = false
+	self.resignUp = nil -- a switch still waiting belongs to the event that was open
 	self.selectedKey = data.key
 	if self.openedEvent then C_Calendar.CloseEvent(); self.openedEvent = nil end
 	if data.kind == "calendar" and data.ctype ~= "RAID_RESET" and data.ctype ~= "RAID_LOCKOUT" and not data.holiday then
@@ -512,10 +514,96 @@ function Events:Select(data)
 	self:Refresh()
 end
 
-function Events:Respond(fn)
-	if not self.openedEvent or not fn then return end
-	fn()
+-- Answering an event: answer = "yes", "maybe" or "no".
+-- Invitations take EventAvailable / EventTentative / EventDecline. Guild sign-up events (what
+-- "New event" makes) work differently: EventSignUp / EventTentative put you on the list, and once
+-- you're on it the game's own calendar only offers Remove. To switch between signed up and
+-- tentative there, Starhall changes your own entry when the server offers that status, or takes
+-- you off the list and signs you up again with the new answer (see Events:ResignUpIfDue).
+local AVAILABLE, DECLINED, SIGNEDUP, NOT_SIGNEDUP, TENTATIVE = 1, 2, 6, 7, 8
+local SIGNUP_INVITE = (Enum and Enum.CalendarInviteType and Enum.CalendarInviteType.Signup) or 1
+
+function Events.IsSignUpEvent(info)
+	return info ~= nil and info.inviteType == SIGNUP_INVITE
+end
+
+-- My own row in the opened event's invite list (its index), or nil.
+local function MyInviteIndex()
+	local me = UnitGUID("player")
+	for i = 1, C_Calendar.GetNumInvites() or 0 do
+		local inv = C_Calendar.EventGetInvite(i)
+		if inv and Readable(inv) and (inv.inviteIsMine or (me and inv.guid == me)) then return i end
+	end
+end
+
+-- Does the server let me set my own entry to this status?
+local function Offers(index, status)
+	if not (index and C_Calendar.EventSetInviteStatus and C_Calendar.EventGetStatusOptions) then return false end
+	for _, o in ipairs(C_Calendar.EventGetStatusOptions(index) or {}) do
+		if o.status == status then return true end
+	end
+	return false
+end
+
+function Events:Respond(answer)
+	if not self.openedEvent then return end
+	local info = C_Calendar.GetEventInfo()
+	if not (info and Readable(info)) then return end
+	self.resignUp = nil
+	if not Events.IsSignUpEvent(info) then
+		if answer == "yes" then C_Calendar.EventAvailable()
+		elseif answer == "maybe" then C_Calendar.EventTentative()
+		else C_Calendar.EventDecline() end
+	else
+		local want = answer == "yes" and SIGNEDUP or answer == "maybe" and TENTATIVE or nil
+		local status = info.inviteStatus
+		if status == nil or status == NOT_SIGNEDUP then
+			if want == SIGNEDUP then C_Calendar.EventSignUp()
+			elseif want == TENTATIVE then C_Calendar.EventTentative() end
+		elseif want ~= status then
+			local index = want and MyInviteIndex()
+			if want and Offers(index, want) then
+				C_Calendar.EventSetInviteStatus(index, want)
+			else
+				-- Off the list; once the server confirms, ResignUpIfDue signs up again with the new answer.
+				self.resignUp = want
+				C_Calendar.RemoveEvent()
+			end
+		end
+	end
 	C_Calendar.OpenCalendar() -- refresh my status in the list
+end
+
+-- Second half of switching a sign-up: called with the opened event's info on every redraw.
+function Events:ResignUpIfDue(info)
+	local want = self.resignUp
+	if not want or not (info and info.inviteStatus == NOT_SIGNEDUP) then return end
+	self.resignUp = nil
+	if want == SIGNEDUP then C_Calendar.EventSignUp() else C_Calendar.EventTentative() end
+	C_Calendar.OpenCalendar()
+end
+
+-- Answer buttons for the opened event. Sign-up events: "Sign Up" / Tentative / Remove, where the
+-- button for the status you already have is off, so you can switch between the other two.
+-- Invitations: Accept / Tentative / Decline, the same way.
+function Events.SetAnswerButtons(v, info, demo)
+	local status = info.inviteStatus
+	local open = not demo and not info.isLocked
+	if Events.IsSignUpEvent(info) then
+		local onList = status ~= nil and status ~= NOT_SIGNEDUP
+		v.accept:SetText(onList and (ACCEPT or "Accept") or (CALENDAR_SIGNUP or "Sign Up"))
+		v.decline:SetText(REMOVE or "Remove")
+		v.accept:SetEnabled(open and status ~= SIGNEDUP and status ~= 3) -- 3: confirmed by an officer
+		v.tentative:SetEnabled(open and status ~= TENTATIVE)
+		v.decline:SetEnabled(open and onList)
+	else
+		local canRespond = open and status ~= nil
+		v.accept:SetText(ACCEPT or "Accept")
+		v.decline:SetText(DECLINE or "Decline")
+		v.accept:SetEnabled(canRespond and status ~= AVAILABLE and status ~= 3)
+		v.tentative:SetEnabled(canRespond and status ~= TENTATIVE)
+		v.decline:SetEnabled(canRespond and status ~= DECLINED)
+	end
 end
 
 -- Renders the event opened with C_Calendar.OpenEvent (called on CALENDAR_OPEN_EVENT).
@@ -566,14 +654,8 @@ function Events:RenderEvent()
 	v.counts:SetText((L["%d coming:  %s %d  %s %d  %s %d"]):format(counts.yes,
 		ns.RoleIcon("TANK"), counts.TANK, ns.RoleIcon("HEALER"), counts.HEALER, ns.RoleIcon("DAMAGER"), counts.DAMAGER))
 
-	-- Announcements take sign-ups; invitations take accept/tentative/decline.
-	local announcement = data.ctype == "GUILD_ANNOUNCEMENT"
-	v.accept:SetText(announcement and (CALENDAR_STATUS_SIGNEDUP or "Sign Up") or (ACCEPT or "Accept"))
-	v.accept:SetScript("OnClick", function()
-		self:Respond(announcement and C_Calendar.EventSignUp or C_Calendar.EventAvailable)
-	end)
-	local canRespond = not data.demo and (announcement or info.inviteStatus ~= nil)
-	for _, b in ipairs({ v.accept, v.tentative, v.decline }) do b:SetEnabled(canRespond) end
+	if not data.demo then self:ResignUpIfDue(info) end
+	Events.SetAnswerButtons(v, info, data.demo ~= nil)
 end
 
 ---------------------------------------------------------------------------
