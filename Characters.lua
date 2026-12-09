@@ -398,6 +398,8 @@ local function Fingerprint(c)
 	end
 	parts[#parts + 1] = "o" .. table.concat(c.own or {}, "/")
 	for _, l in ipairs(c.lock or {}) do parts[#parts + 1] = "l" .. l[1] .. l[2] .. "/" .. l[3] end
+	parts[#parts + 1] = "q" .. table.concat(c.rq or {}, "/")
+	parts[#parts + 1] = "f" .. table.concat(c.rep or {}, "/")
 	return table.concat(parts, ",")
 end
 
@@ -407,7 +409,7 @@ local dirty = { all = true }
 local SECTION_OF = {
 	PLAYER_EQUIPMENT_CHANGED = "gear", SKILL_LINES_CHANGED = "profs", PLAYER_LEVEL_UP = "gear",
 	QUEST_TURNED_IN = "att", QUEST_ACCEPTED = "att", QUEST_REMOVED = "att", QUEST_LOG_UPDATE = "att",
-	BAG_UPDATE_DELAYED = "own", UPDATE_INSTANCE_INFO = "lock",
+	BAG_UPDATE_DELAYED = "own", UPDATE_INSTANCE_INFO = "lock", UPDATE_FACTION = "rep",
 	TRAIT_CONFIG_UPDATED = "spec", ACTIVE_TALENT_GROUP_CHANGED = "spec", PLAYER_TALENT_UPDATE = "spec",
 }
 Chars.SECTION_OF = SECTION_OF -- tests
@@ -421,7 +423,13 @@ function Chars.Broadcast(force)
 	local all = force or dirty.all or not cur or cur.by ~= me
 	local function Need(section) return all or dirty[section] end
 	local snap = { level = UnitLevel("player"), ilvl = ItemLevel(), u = ns.Now(), by = me }
-	if Need("att") then snap.att, snap.prog = CollectAttunements() else snap.att, snap.prog = cur.att, cur.prog end
+	if Need("att") then
+		snap.att, snap.prog = CollectAttunements()
+		snap.rq = ns.Prep.CollectQuests() -- Raid Prep quests done
+	else
+		snap.att, snap.prog, snap.rq = cur.att, cur.prog, cur.rq
+	end
+	if Need("rep") then snap.rep = ns.Prep.CollectReps() else snap.rep = cur.rep end
 	if Need("gear") then
 		local gs, complete = GearScore()
 		snap.gs = gs
@@ -478,7 +486,7 @@ function Chars.Init()
 	for _, e in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "SKILL_LINES_CHANGED", "PLAYER_LEVEL_UP", "QUEST_TURNED_IN",
 		"BAG_UPDATE_DELAYED", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_LOG_UPDATE",
 		"TRAIT_CONFIG_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_TALENT_UPDATE",
-		"UPDATE_INSTANCE_INFO", "BOSS_KILL" }) do
+		"UPDATE_INSTANCE_INFO", "BOSS_KILL", "UPDATE_FACTION" }) do
 		pcall(f.RegisterEvent, f, e) -- tolerate events a client build doesn't have
 	end
 	f:RegisterEvent("PLAYER_REGEN_ENABLED")

@@ -1,5 +1,17 @@
 # Starhall
 
+## 2.7.3
+
+- **Raid Prep, new consumables:** all three raids now list Forever's new elixirs: Phalanx, Grizzly, Ferocity, Cunning, Owl, Nature Power, Greater Cleric's, Greater Mageblood, Sages and Whale. They also list the 30-second Frenzy, Spellblasting and Mender's potions. Barrow Deeps and Hyjal Summit also list the Potions of Beast Slaying and Elemental Purging. The Professions tab tracks the new recipes.
+- **Buff food has its own category:** a Buff food section in Raid Prep, between consumables and equipment, and a Buff food category in the Professions tab, where cooking recipes were filed under Raid consumables. It lists Well Fed food with Forever's changed buffs. Specklefin Feast and Grand Lobster Banquet feed the whole raid. Also listed: Dirge's Chops (+25 stamina), the new +20 stat foods (Soaring Pamplona, Bat Hachee, Prehistoric Pulled Raptor, Savory Turtle Stew, Clam Linguine, Bear Bruscitti, Steaming Stag Steak, Flank au Poivre, Swiftstrike Steak), Nightfin Soup (+22 spell damage) and Grilled Squid (+1% crit).
+- **Raid Prep, Dec 9 client patch (build 71346):** Gharalis' Rotting Spit now deals shadow damage, not nature. The shadow and nature protection potion notes are updated to match. Barrow Deeps and Hyjal Summit now have instance maps in the game files, so their names show in your client's language.
+- **Raid Prep, raid picture:** a Picture button on the raid overview opens the raid's picture in a plain window. You can move it, and Escape closes it. The game files have no map of these raids yet, and the Hyjal Summit and Barrow Deeps map files are still encrypted. So for now it shows DungeonJournal's cover picture, and the window says so. The button only appears when DungeonJournal is installed.
+- **Raid Prep, quests & reputation:** each raid has a new section listing its quests and factions, with how many guild members have done each quest or met each faction. Click a row to see who has done the quest (and which max-level members haven't), or everyone's standing with the faction. Members share this through the addon. It counts only members on this version or newer.
+  - **Onyxia's Lair:** the Head of Onyxia turn-in, the Rhok'delar bowstring quest (hunters; Onyxia drops the sinew) and The Forging of Quel'Serrar.
+  - **Hyjal Summit:** Guardians of Hyjal reputation, their quest chain at the Summit of Eternity, and the Beneath Nordrassil breadcrumb.
+  - **Barrow Deeps:** The Watchers. Their in-game description calls them prison wardens of an underground network, and the raid has a prison inside, so they're likely the raid's faction. That isn't confirmed: the raid's own data is still encrypted.
+- Recipe and item sources updated from ForeverDB 2026.12.09.
+
 ## 2.7.2
 
 - **Raid Prep, Onyxia:** the game files now include Summon Lair Guard, probably the Onyxian Lair Guards, with Blast Nova and Ignite Weapon (fire damage around them). It's in Onyxia's boss note.

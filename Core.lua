@@ -440,6 +440,32 @@ local function CleanOwn(list)
 	return out
 end
 
+-- Raid Prep quests done: { questID, ... }, only the quests Raid Prep tracks.
+local function CleanQuests(list)
+	if type(list) ~= "table" then return nil end
+	local tracked, out = {}, {}
+	for _, q in ipairs(ns.Prep and ns.Prep.TRACK_QUESTS or {}) do tracked[q] = true end
+	for _, q in ipairs(list) do
+		if type(q) == "number" and tracked[q] then out[#out + 1] = q end
+		if #out >= 64 then break end
+	end
+	return out
+end
+
+-- Standings with Raid Prep's factions: flat { factionID, reaction 1-8, earned, size, ... }
+local function CleanReps(list)
+	if type(list) ~= "table" then return nil end
+	local tracked, out = ns.Prep and ns.Prep.TRACKED_FACTION or {}, {}
+	for i = 1, math.min(#list, 64) - 3, 4 do
+		local id, reaction, earned, size = list[i], list[i + 1], list[i + 2], list[i + 3]
+		if tracked[id] and type(reaction) == "number" and reaction >= 1 and reaction <= 8 then
+			out[#out + 1] = id; out[#out + 1] = math.floor(reaction)
+			out[#out + 1] = math.max(0, math.min(Num(earned), 999999)); out[#out + 1] = math.max(0, math.min(Num(size), 999999))
+		end
+	end
+	return out
+end
+
 -- Keep only well-formed fields from another client's snapshot.
 local function CleanLocks(list)
 	local out = {}
@@ -480,6 +506,8 @@ local function CleanChar(rec)
 	rec.rcp = CleanRecipes(rec.rcp)
 	rec.own = CleanOwn(rec.own)
 	rec.lock = CleanLocks(rec.lock)
+	rec.rq = CleanQuests(rec.rq)
+	rec.rep = CleanReps(rec.rep)
 	return rec
 end
 

@@ -59,6 +59,31 @@ local ELIXIRS = {
 	{ r = { 24365 }, note = "+12 mana every 5 sec (healers)" },
 	{ r = { 17555 }, note = "+18 intellect & spirit (healers)" },
 	{ r = { 17554 }, note = "+450 armor (tanks)" },
+	-- Forever's new elixirs (effects from the client's spell data).
+	{ r = { 1250778 }, note = "+400 health, +500 armor" },
+	{ r = { 1250800 }, note = "+25 strength, +2% crit (melee)" },
+	{ r = { 1250799 }, note = "+18 strength & agility (physical)" },
+	{ r = { 1250777 }, note = "+25 agility & intellect (hunters)" },
+	{ r = { 1250786 }, note = "+25 intellect, +2% crit (casters)" },
+	{ r = { 1250792 }, note = "+40 nature damage (druids, shamans)" },
+	{ r = { 1250782 }, note = "+40 healing (healers)" },
+	{ r = { 1250790 }, note = "+20 mana every 5 sec (healers)" },
+	{ r = { 1250787, 1250797 }, note = "+25 spirit, +2% crit (healers)" },
+}
+-- Forever's 30 sec potions: +80 attack power, +47 spell damage, +88 healing.
+local BURST = {
+	{ r = { 1251740, 1251734, 1251747 }, note = "30 sec burst" },
+}
+-- Buff food: one Well Fed buff at a time. Effects as changed by Forever (client spell data).
+local FOOD = {
+	{ r = { 1225762, 1225763 }, note = "feast for the raid: +20 AP, +23 spell damage, +44 healing, +10 stamina" },
+	{ r = { 25659 }, note = "well fed: +25 stamina" },
+	{ r = { 1250145, 1250158 }, note = "well fed: +20 stamina" },
+	{ r = { 1250147, 1250148 }, note = "well fed: +20 strength" },
+	{ r = { 1250146, 1250149 }, note = "well fed: +20 agility" },
+	{ r = { 1250143, 1250144, 1250152 }, note = "well fed: +20 intellect" },
+	{ r = { 18243 }, note = "well fed: +22 spell damage" },
+	{ r = { 18240 }, note = "well fed: +1% crit" },
 }
 local CLEANSE = {
 	{ r = { 11452 }, note = "removes a curse, disease, poison or magic effect every 5 sec" },
@@ -74,12 +99,17 @@ end
 
 -- Bosses: { name, creature type (short), details for the tooltip }. Names and order are the
 -- game's own encounter list (client data via ForeverDB, Dec 2026); abilities are datamined from
--- client build 71309 and the server's hotfixes; creature types are guessed
+-- client build 71346 (Dec 9) and the server's hotfixes; creature types are guessed
 -- from previews. "?" marks the unconfirmed.
 Prep.RAIDS = {
 	{
-		key = "BARROW", name = "Barrow Deeps", size = 10,
+		key = "BARROW", name = "Barrow Deeps", mapID = 3052, size = 10,
 		biome = "Cavernous / Underground · Stronghold (possibly Haunted)",
+		picture = { file = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BarrowDeepsHome", w = 512, h = 256, cover = true, addon = "ForeverDungeonJournal" },
+		quests = {
+			{ faction = 2819, icon = 275977, en = "The Watchers",
+				note = "likely the Barrow Deeps faction: prison wardens; signets from Friendly to Exalted" },
+		},
 		facts = {
 			"Entrances: Mount Hyjal, Winterspring,",
 			"Blackmaw Hold (past Varrox Bleakhoof).",
@@ -102,9 +132,12 @@ Prep.RAIDS = {
 			{ r = { 17578 }, note = "barrow spirits & undead (shadow)" },
 			{ r = { 17577 }, note = "Amethrax? (crystal magic)" },
 			{ items = { 13180 }, note = "AoE damage to undead" },
+			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (spiders, Tangleclaw?)" },
+			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Chillhowl?)" },
 		}, CLEANSE, {
 			{ r = { 6624 }, note = "stun & snare immunity (spiders' webs)" },
-		}, HEAL_MANA, NATURAL_FLASKS, FLASKS, ELIXIRS),
+		}, HEAL_MANA, BURST, NATURAL_FLASKS, FLASKS, ELIXIRS),
+		food = FOOD,
 		equipment = {
 			{ items = { 277136 }, note = "opens Vord'anaar Prison inside (datamined)" },
 			{ items = { 13209 }, note = "AP vs undead" },
@@ -120,8 +153,17 @@ Prep.RAIDS = {
 		},
 	},
 	{
-		key = "SUMMIT", name = "Hyjal Summit", size = 20,
+		key = "SUMMIT", name = "Hyjal Summit", mapID = 2981, size = 20,
 		biome = "Forest & Grassland · Mountainous",
+		picture = { file = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HyjalSummitHome", w = 512, h = 256, cover = true, addon = "ForeverDungeonJournal" },
+		quests = {
+			{ faction = 2765, icon = 274025, en = "Guardians of Hyjal",
+				note = "Mount Hyjal faction: Rousing Seed Pod at Revered, tabard at Exalted" },
+			{ q = { 92169 }, icon = 274379, note = "Guardians of Hyjal chain at the Summit of Eternity, by the raid's flight point" },
+			{ q = { 92833 }, icon = 274379, note = "Guardians of Hyjal and Cenarion Circle reputation" },
+			{ q = { 93521 }, icon = 274379, note = "Guardians of Hyjal: Ve'han's research notes" },
+			{ q = { 92346, 92345 }, icon = 274379, note = "breadcrumb to Nordrassil (Darnassus / Thunder Bluff)" },
+		},
 		facts = {
 			"At the summit of Mount Hyjal.",
 			"Route: Everlook, Darkwhisper Gorge,",
@@ -136,7 +178,7 @@ Prep.RAIDS = {
 			{ "Time-Lost Battalion", "Humanoid?", "Datamined: Time-Lost Arrow." },
 			{ "Sylvestris Dusksong", "Humanoid? (night elf)", "Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken). Likely hers: Rain of Arrows, Ricochet, Charged Shot; Stormwraith's Storm Leap slows by 30%." },
 			{ "Old Gloomlurker", "Beast? Undead?", "Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail. The healing is Renewing Fog." },
-			{ "Gharalis the Abyssal", "Undead? (crocolisk)", "Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)." },
+			{ "Gharalis the Abyssal", "Undead? (crocolisk)", "Datamined: Rotting Spit (shadow damage where the acid lands), Unstable Possession (+5% damage dealt, +20% damage taken)." },
 			{ "Kathris the Haunted", "Undead?", "Datamined: Soul Rip (dispelling it sends a Phantasm to Kathris), Fractured Soul (2 sec stun), Soul Tether (souls that reach her deal shadow damage around her), Soul Vigor (+5% shadow damage per soul), Aura of Fear. Probably: Cause Insanity (mind control)." },
 			{ "Anara Chillwind", "Humanoid? (night elf)", "Datamined: Lunar and Umbral Mark (on removal: a slowing star, or a void that kills on touch), Lunar and Umbral Fire (burst when they end), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Moonwells empower players inside. Spread out." },
 			{ "Elder Minderel", "Elemental? Humanoid?", "Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage." },
@@ -147,13 +189,16 @@ Prep.RAIDS = {
 		},
 		consumables = Join({
 			{ r = { 17577 }, note = "Anara Chillwind: Starfall (arcane)" },
-			{ r = { 17578 }, note = "shadow: Kathris, Anara's Umbral Mark" },
-			{ r = { 17576 }, note = "nature: Gharalis, Council of Thorns, Wild King's pools" },
+			{ r = { 17578 }, note = "shadow: Gharalis' Rotting Spit, Kathris, Anara's Umbral Mark" },
+			{ r = { 17576 }, note = "nature: Council of Thorns, Wild King's pools" },
 			{ r = { 17575 }, note = "Freezing Arrow traps (frost)" },
+			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (Wild King?)" },
+			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Bandalar?, Minderel?)" },
 		}, Rows(CLEANSE, { [17572] = "poison & disease (Council of Thorns, Ancient of Decay?)" }), {
 			{ r = { 6624 }, note = "stuns & roots: Savage Slam, Fractured Soul, Bloom" },
-		}, HEAL_MANA, NATURAL_FLASKS, FLASKS,
+		}, HEAL_MANA, BURST, NATURAL_FLASKS, FLASKS,
 		Rows(ELIXIRS, { [26277] = "+40 fire damage: Elder Minderel takes 25% more while frozen" })),
+		food = FOOD,
 		equipment = {
 			{ items = { 19120, 270275 }, note = "AP tripled in Forest" },
 			{ items = { 270225, 270276 }, note = "Forest" },
@@ -169,6 +214,12 @@ Prep.RAIDS = {
 	{
 		key = "ONY", name = "Onyxia's Lair", mapID = 249, size = 40, attune = "ONY",
 		biome = "Cavernous / Underground",
+		picture = { file = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\OnyxiasLairHome", w = 512, h = 256, cover = true, addon = "ForeverDungeonJournal" },
+		quests = {
+			{ q = { 7491, 7496 }, icon = 18422, note = "Head of Onyxia turn-in: ring, neck or trinket (once per character)" },
+			{ q = { 7635 }, icon = 18705, note = "hunters, Rhok'delar: bowstring from Onyxia's Mature Black Dragon Sinew" },
+			{ q = { 7509 }, icon = 18348, note = "Quel'Serrar: Dire Maul chain, the blade is heated in Onyxia's breath" },
+		},
 		facts = {
 			"Dustwallow Marsh. Every member needs the",
 			"Drakefire Amulet in their bags to enter.",
@@ -180,10 +231,9 @@ Prep.RAIDS = {
 		consumables = Join({
 			{ r = { 17574 }, note = "breaths & fireballs" },
 			{ items = { 12455 }, note = "+15 fire resistance" },
-			{ r = { 1250778 }, note = "+400 health, +500 armor" },
 			{ r = { 17570 }, note = "tanks" },
-			{ r = { 1251740, 1251734, 1251747 }, note = "30 sec burst" },
-		}, HEAL_MANA, FLASKS, ELIXIRS),
+		}, HEAL_MANA, BURST, FLASKS, ELIXIRS),
+		food = FOOD,
 		equipment = {
 			{ items = { 16309 }, note = "required to enter (in bags)" },
 		},
@@ -204,7 +254,7 @@ local function Split(list)
 	return out
 end
 for _, raid in ipairs(Prep.RAIDS) do
-	raid.consumables, raid.equipment = Split(raid.consumables), Split(raid.equipment)
+	raid.consumables, raid.equipment, raid.food = Split(raid.consumables), Split(raid.equipment), Split(raid.food or {})
 end
 
 -- Items worth tracking, and each entry's full item list (own items + crafted items).
@@ -219,7 +269,7 @@ local function EntryItems(e)
 	return all
 end
 for _, raid in ipairs(Prep.RAIDS) do
-	for _, list in ipairs({ raid.consumables, raid.equipment }) do
+	for _, list in ipairs({ raid.consumables, raid.food, raid.equipment }) do
 		for _, e in ipairs(list) do
 			for _, id in ipairs(EntryItems(e)) do
 				if not WATCH[id] then WATCH[id] = true; WATCH_LIST[#WATCH_LIST + 1] = id end
@@ -229,6 +279,73 @@ for _, raid in ipairs(Prep.RAIDS) do
 end
 table.sort(WATCH_LIST)
 Prep.WATCH = WATCH
+
+-- Quests and factions of the raids' "Quests & reputation" rows: what each member's client
+-- reports (quests done, standing).
+local TRACK_QUESTS, TRACK_FACTIONS, TRACKED_FACTION = {}, {}, {}
+for _, raid in ipairs(Prep.RAIDS) do
+	for _, e in ipairs(raid.quests or {}) do
+		for _, q in ipairs(e.q or {}) do TRACK_QUESTS[#TRACK_QUESTS + 1] = q end
+		if e.faction and not TRACKED_FACTION[e.faction] then
+			TRACKED_FACTION[e.faction] = true
+			TRACK_FACTIONS[#TRACK_FACTIONS + 1] = e.faction
+		end
+	end
+end
+table.sort(TRACK_QUESTS)
+Prep.TRACK_QUESTS, Prep.TRACKED_FACTION = TRACK_QUESTS, TRACKED_FACTION
+
+-- Tracked quests this character has turned in: { questID, ... }
+function Prep.CollectQuests()
+	local out = {}
+	local done = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted
+	if not done then return out end
+	for _, q in ipairs(TRACK_QUESTS) do if done(q) then out[#out + 1] = q end end
+	return out
+end
+
+-- Standing with a faction: reaction (1 Hated .. 8 Exalted), reputation earned in it, and the
+-- size of the standing, or nil when this character hasn't met the faction.
+local function FactionStanding(id)
+	local R = C_Reputation
+	if R and R.GetFactionDataByID then
+		local ok, d = pcall(R.GetFactionDataByID, id)
+		if not (ok and type(d) == "table" and type(d.name) == "string") then return nil end
+		local reaction, lo, hi, cur = tonumber(d.reaction), tonumber(d.currentReactionThreshold) or 0, tonumber(d.nextReactionThreshold) or 0, tonumber(d.currentStanding) or 0
+		if not reaction or (cur == 0 and reaction == 4) then return nil end
+		return reaction, cur - lo, hi - lo
+	elseif GetFactionInfoByID then
+		local ok, name, _, reaction, lo, hi, cur = pcall(GetFactionInfoByID, id)
+		reaction, lo, hi, cur = tonumber(reaction), tonumber(lo) or 0, tonumber(hi) or 0, tonumber(cur) or 0
+		if not (ok and type(name) == "string" and reaction) or (cur == 0 and reaction == 4) then return nil end
+		return reaction, cur - lo, hi - lo
+	end
+end
+
+-- Tracked factions this character has met: flat { factionID, reaction, earned, size, ... }
+function Prep.CollectReps()
+	local out = {}
+	for _, id in ipairs(TRACK_FACTIONS) do
+		local reaction, earned, size = FactionStanding(id)
+		if reaction then
+			out[#out + 1] = id; out[#out + 1] = reaction; out[#out + 1] = math.max(0, earned or 0); out[#out + 1] = math.max(0, size or 0)
+		end
+	end
+	return out
+end
+
+-- The faction's name from the game, in the client's language.
+function Prep.FactionName(id, fallback)
+	local R = C_Reputation
+	if R and R.GetFactionDataByID then
+		local ok, d = pcall(R.GetFactionDataByID, id)
+		if ok and type(d) == "table" and type(d.name) == "string" and d.name ~= "" then return d.name end
+	elseif GetFactionInfoByID then
+		local ok, name = pcall(GetFactionInfoByID, id)
+		if ok and type(name) == "string" and name ~= "" then return name end
+	end
+	return fallback
+end
 
 ---------------------------------------------------------------------------
 -- The player's own prep items: flat { itemID, count, itemID, count, ... }
@@ -278,7 +395,18 @@ end
 -- The row's name, only from the game: the item's name by item ID (the crafted item for a
 -- recipe), or the recipe's spell name while the item isn't loaded yet. The window redraws
 -- once the game has loaded a name.
+-- A quest row's quest for this character: rows with two quests list { Horde, Alliance }.
+local function EntryQuest(e)
+	if #e.q > 1 and UnitFactionGroup and UnitFactionGroup("player") == "Alliance" then return e.q[2] end
+	return e.q[1]
+end
+
 local function EntryName(e)
+	if e.faction then return Prep.FactionName(e.faction, e.en) end
+	if e.q then
+		local q = EntryQuest(e)
+		return ns.QuestName(q) or GRAY_FONT_COLOR:WrapTextInColorCode(L["Quest "] .. q) -- until the game has loaded it
+	end
 	local id = EntryItems(e)[1]
 	local name = id and ItemName(id)
 	if name then return name end
@@ -287,8 +415,66 @@ local function EntryName(e)
 	return GRAY_FONT_COLOR:WrapTextInColorCode("...")
 end
 
+---------------------------------------------------------------------------
+-- The raid's picture in a plain window. The client has no map art for these raids yet
+-- (Hyjal Summit's and Barrow Deeps' map files are still encrypted), so for now each raid
+-- shows DungeonJournal's cover picture, labelled as one. A real map goes in `picture` with
+-- cover = false once there is one.
+---------------------------------------------------------------------------
+-- The picture is shown only when the addon whose file it is is installed.
+local function HasPicture(raid)
+	local p = raid.picture
+	if not p then return false end
+	if not p.addon then return true end
+	local A = C_AddOns
+	if not (A and A.GetAddOnInfo) then return false end
+	local ok, name, _, _, _, reason = pcall(A.GetAddOnInfo, p.addon)
+	return ok and name ~= nil and reason ~= "MISSING"
+end
+Prep.HasPicture = HasPicture -- tests
+
+local PIC_SCALE, PIC_PAD = 2, 12
+
+function Prep.ShowPicture(raid)
+	local p = raid.picture
+	if not HasPicture(raid) then return end
+	local f = Prep.picFrame
+	if not f then
+		f = CreateFrame("Frame", "StarhallRaidPicture", UIParent, "BasicFrameTemplateWithInset")
+		f:SetPoint("CENTER")
+		f:SetFrameStrata("DIALOG")
+		f:SetToplevel(true)
+		f:SetClampedToScreen(true)
+		f:EnableMouse(true)
+		f:SetMovable(true)
+		f:RegisterForDrag("LeftButton")
+		f:SetScript("OnDragStart", f.StartMoving)
+		f:SetScript("OnDragStop", f.StopMovingOrSizing)
+		f:Hide()
+		ns.SpecialFrame("StarhallRaidPicture")
+		f.tex = f:CreateTexture(nil, "ARTWORK")
+		f.tex:SetPoint("TOPLEFT", PIC_PAD, -30)
+		f.note = f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+		f.note:SetPoint("TOPLEFT", f.tex, "BOTTOMLEFT", 0, -6)
+		f.note:SetPoint("TOPRIGHT", f.tex, "BOTTOMRIGHT", 0, -6)
+		f.note:SetJustifyH("LEFT")
+		Prep.picFrame = f
+	end
+	-- Twice the file's size, smaller when the screen is too small for that.
+	local sw, sh = tonumber(UIParent:GetWidth()) or 1024, tonumber(UIParent:GetHeight()) or 768
+	local scale = math.min(PIC_SCALE, (sw - 80) / p.w, (sh - 140) / p.h)
+	local w, h = math.floor(p.w * scale), math.floor(p.h * scale)
+	f.tex:SetTexture(p.file)
+	f.tex:SetSize(w, h)
+	f.note:SetText(p.cover and L["No map of this raid in the game files yet: this is DungeonJournal's cover picture."] or "")
+	f:SetSize(w + PIC_PAD * 2, h + 30 + (p.cover and 28 or PIC_PAD))
+	if type(f.TitleText) == "table" then f.TitleText:SetText(RaidName(raid)) end
+	f:Show()
+	f:Raise()
+end
+
 local function EntryIcon(e)
-	local id = EntryItems(e)[1]
+	local id = e.icon or EntryItems(e)[1]
 	local icon = id and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(id)
 	return icon or 134400
 end
@@ -340,6 +526,11 @@ function Prep:Build(page)
 	d.sub:SetPoint("TOPLEFT", d.title, "BOTTOMLEFT", 0, -4)
 	d.sub:SetPoint("RIGHT")
 	d.sub:SetWordWrap(false)
+	-- Opens the raid's picture (raid overview only).
+	d.pic = W.Button(d, "", 70)
+	d.pic:SetPoint("TOPRIGHT", -10, -12)
+	d.pic:SetScript("OnClick", function() Prep.ShowPicture(self.raid) end)
+	d.pic:Hide()
 	d.box = W.ScrollList(d, 18, function(row, data) ns.Pages.Profs:InitDetailRow(row, data) end)
 	d.box:SetPoint("TOPLEFT", 8, -60)
 	d.box:SetPoint("BOTTOMRIGHT", -26, 8)
@@ -364,7 +555,16 @@ local function SourceRows(e)
 end
 
 local TOOLTIP_SOURCES = 3
+local function InfoTooltip(owner, e)
+	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+	GameTooltip:SetText(EntryName(e), 1, 1, 1)
+	if e.note then GameTooltip:AddLine(L[e.note], 0.4, 1, 0.8, true) end
+	GameTooltip:AddLine(e.faction and L["Click to see the guild's standing."] or L["Click to see who has done it."], 1, 0.82, 0, true)
+	GameTooltip:Show()
+end
+
 local function ItemTooltip(owner, e)
+	if e.q or e.faction then return InfoTooltip(owner, e) end
 	local id = EntryItems(e)[1]
 	if not id then return end
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
@@ -430,7 +630,7 @@ function Prep:InitRow(row, data)
 	row.Selected:SetShown(self.selected == e)
 	row:SetScript("OnEnter", function(r) ItemTooltip(r, e) end)
 	row:SetScript("OnClick", function()
-		if ns.LinkClick(EntryItems(e)[1], e.r and e.r[1]) then return end
+		if not (e.q or e.faction) and ns.LinkClick(EntryItems(e)[1], e.r and e.r[1]) then return end
 		self.selected = (self.selected ~= e) and e or nil; self:Refresh()
 	end)
 end
@@ -478,6 +678,46 @@ local function Crafters(e, index, onlineOnly)
 	return list
 end
 
+-- Members whose client reported one of a quest row's quests as done.
+local function QuestDoers(e, onlineOnly)
+	local want, list = {}, {}
+	for _, q in ipairs(e.q) do want[q] = true end
+	for name, c in pairs(ns.g.chars) do
+		local info = ns.roster[name]
+		if info and (not onlineOnly or info.online) and type(c.rq) == "table" then
+			for _, q in ipairs(c.rq) do if want[q] then list[#list + 1] = name break end end
+		end
+	end
+	return list
+end
+
+-- Members who have met a faction: { { name, reaction, earned, size }, ... }
+local function Standings(e, onlineOnly)
+	local list = {}
+	for name, c in pairs(ns.g.chars) do
+		local info = ns.roster[name]
+		if info and (not onlineOnly or info.online) and type(c.rep) == "table" then
+			for i = 1, #c.rep - 3, 4 do
+				if c.rep[i] == e.faction then list[#list + 1] = { name, c.rep[i + 1], c.rep[i + 2], c.rep[i + 3] } break end
+			end
+		end
+	end
+	return list
+end
+
+-- "Revered  3500/21000" in the standing's colour, with the game's standing names.
+local function StandingText(reaction, earned, size)
+	local label = _G["FACTION_STANDING_LABEL" .. reaction]
+	if type(label) ~= "string" then label = tostring(reaction) end
+	local c = FACTION_BAR_COLORS and FACTION_BAR_COLORS[reaction]
+	if type(c) == "table" and tonumber(c.r) and tonumber(c.g) and tonumber(c.b) then
+		label = ("|cff%02x%02x%02x%s|r"):format(c.r * 255, c.g * 255, c.b * 255, label)
+	end
+	if size and size > 0 then label = label .. HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(("  %d/%d"):format(earned, size)) end
+	return label
+end
+Prep.StandingText = StandingText -- tests
+
 local function ByOnlineThenName(a, b)
 	local na, nb = type(a) == "table" and a[1] or a, type(b) == "table" and b[1] or b
 	local oa, ob = ns.roster[na] and ns.roster[na].online, ns.roster[nb] and ns.roster[nb].online
@@ -493,10 +733,18 @@ function Prep:Refresh()
 	local rows = {}
 	rows[#rows + 1] = { header = (L["Bosses (%d)"]):format(#raid.bosses) }
 	for _, b in ipairs(raid.bosses) do rows[#rows + 1] = { boss = b } end
-	for _, section in ipairs({ { L["Useful consumables"], raid.consumables }, { L["Useful equipment"], raid.equipment } }) do
-		rows[#rows + 1] = { header = section[1] }
+	for _, section in ipairs({ { L["Useful consumables"], raid.consumables }, { L["Buff food"], raid.food },
+		{ L["Useful equipment"], raid.equipment } }) do
+		if section[2][1] then rows[#rows + 1] = { header = section[1] } end
 		for _, e in ipairs(section[2]) do
 			rows[#rows + 1] = { e = e, owners = #Owners(e, owned), crafters = #Crafters(e, index, self.onlineOnly) }
+		end
+	end
+	if raid.quests and raid.quests[1] then
+		rows[#rows + 1] = { header = L["Quests & reputation"] }
+		for _, e in ipairs(raid.quests) do
+			local n = e.faction and #Standings(e, self.onlineOnly) or #QuestDoers(e, self.onlineOnly)
+			rows[#rows + 1] = { e = e, owners = n, crafters = 0 }
 		end
 	end
 	for i, r in ipairs(rows) do r.idx = i end
@@ -507,6 +755,11 @@ end
 function Prep:RefreshDetail()
 	local d, raid, e = self.detail, self.raid, self.selected
 	local rows = {}
+	local pic = not e and HasPicture(raid)
+	d.pic:SetShown(pic)
+	if pic then d.pic:SetText(raid.picture.cover and L["Picture"] or L["Map"]) end
+	d.title:SetPoint("RIGHT", d.head, "RIGHT", pic and -80 or 0, 0)
+	d.sub:SetPoint("RIGHT", d.head, "RIGHT", pic and -80 or 0, 0)
 	if not e then
 		d.icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
 		d.title:SetText(RaidName(raid))
@@ -542,6 +795,44 @@ function Prep:RefreshDetail()
 		rows[#rows + 1] = { text = L["has it and who can craft it."] }
 		rows[#rows + 1] = { text = L["Items also show where to get them."] }
 		rows[#rows + 1] = { text = L["Hover a boss marked (?) for its abilities."] }
+	elseif e.q or e.faction then
+		d.icon:SetTexture(EntryIcon(e))
+		d.title:SetText(EntryName(e))
+		d.sub:SetText(e.note and L[e.note] or "")
+		d.head:SetScript("OnEnter", function(h) ItemTooltip(h, e) end)
+		if e.faction then
+			local list = Standings(e, self.onlineOnly)
+			table.sort(list, function(a, b)
+				if a[2] ~= b[2] then return a[2] > b[2] end
+				if a[3] ~= b[3] then return a[3] > b[3] end
+				return ByOnlineThenName(a, b)
+			end)
+			rows[#rows + 1] = { header = (L["Standing (%d)"]):format(#list) }
+			if #list == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Nobody has met this faction yet (that has the addon)."]) } end
+			for _, s in ipairs(list) do rows[#rows + 1] = { text = ns.ColoredName(s[1], true) .. "  " .. StandingText(s[2], s[3], s[4]) } end
+		else
+			local done = QuestDoers(e, self.onlineOnly)
+			table.sort(done, ByOnlineThenName)
+			rows[#rows + 1] = { header = (L["Done (%d)"]):format(#done) }
+			if #done == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Nobody (that has the addon)."]) } end
+			for _, name in ipairs(done) do rows[#rows + 1] = { text = ns.ColoredName(name, true) } end
+			-- Max-level members whose addon reports quests and who haven't done it.
+			local isDone, todo = {}, {}
+			for _, name in ipairs(done) do isDone[name] = true end
+			for _, info in ipairs(ns.rosterList) do
+				local c = ns.GetChar(info.name)
+				if (info.level or 0) >= MaxLevel() and (not self.onlineOnly or info.online) and c and type(c.rq) == "table" and not isDone[info.name] then
+					todo[#todo + 1] = info.name
+				end
+			end
+			if #todo > 0 then
+				table.sort(todo, ByOnlineThenName)
+				rows[#rows + 1] = { header = (L["Not done yet (%d, max level)"]):format(#todo) }
+				for _, name in ipairs(todo) do rows[#rows + 1] = { text = ns.ColoredName(name, true) } end
+			end
+		end
+		rows[#rows + 1] = { header = "" }
+		rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Click the entry again to go back."]) }
 	else
 		d.icon:SetTexture(EntryIcon(e))
 		d.title:SetText(EntryName(e))

@@ -62,7 +62,7 @@ local function T(v) return type(v) == "table" and v or {} end
 -- role2 (second role) is last, so clients before 1.3.0 (which read fields 1-7) are unaffected.
 function Comm.EncMember(name, r) return { "M", name, r.role, r.main, r.note, r.u, r.by, r.role2 or "" } end
 function Comm.EncONote(name, r) return { "O", name, r.text, r.u, r.by } end
-function Comm.EncChar(name, r) return { "C", name, r.level, r.ilvl, r.profs, r.att, r.u, r.by, r.prog, r.gs, r.spec or false, r.rcp or false, r.own or false, r.lock or false } end
+function Comm.EncChar(name, r) return { "C", name, r.level, r.ilvl, r.profs, r.att, r.u, r.by, r.prog, r.gs, r.spec or false, r.rcp or false, r.own or false, r.lock or false, r.rq or false, r.rep or false } end
 
 function Comm.EncPoll(id, r) return { "P", id, r.owner, r.q, r.opts, r.multi, r.raid, r.ends, r.closed, r.del, r.created, r.u, r.by } end
 function Comm.EncVote(key, r) return { "V", key, r.c, r.note, r.u, r.by } end
@@ -390,7 +390,7 @@ local function Handle(r, dist)
 			return ns.ApplyONote(S(r[2]), { text = S(r[3]), u = N(r[4]), by = S(r[5]) })
 		end
 	elseif kind == "C" then
-		return ns.ApplyChar(S(r[2]), { level = N(r[3]), ilvl = N(r[4]), profs = T(r[5]), att = T(r[6]), u = N(r[7]), by = S(r[8]), prog = T(r[9]), gs = N(r[10]), spec = r[11], rcp = r[12], own = r[13], lock = r[14] })
+		return ns.ApplyChar(S(r[2]), { level = N(r[3]), ilvl = N(r[4]), profs = T(r[5]), att = T(r[6]), u = N(r[7]), by = S(r[8]), prog = T(r[9]), gs = N(r[10]), spec = r[11], rcp = r[12], own = r[13], lock = r[14], rq = r[15], rep = r[16] })
 	elseif kind == "P" then
 		return ns.ApplyPoll(S(r[2]), { owner = r[3], q = r[4], opts = r[5], multi = r[6], raid = r[7], ends = r[8],
 			closed = r[9], del = r[10], created = r[11], u = N(r[12]), by = S(r[13]) })

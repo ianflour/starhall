@@ -165,10 +165,26 @@ local function Store(now)
 				if Rand(3) == 1 then own[#own + 1] = id; own[#own + 1] = Rand(20) end
 			end
 
+			-- Raid Prep quests done and standings with its factions (1 Hated .. 8 Exalted).
+			local rq, rep = {}, {}
+			if level >= 60 then
+				for _, q in ipairs(ns.Prep.TRACK_QUESTS) do if Rand(3) == 1 then rq[#rq + 1] = q end end
+				local facs = {}
+				for id in pairs(ns.Prep.TRACKED_FACTION) do facs[#facs + 1] = id end
+				table.sort(facs)
+				for _, id in ipairs(facs) do
+					if Rand(4) > 1 then
+						local reaction = 4 + Rand(4)
+						local size = ({ [5] = 6000, [6] = 12000, [7] = 21000, [8] = 1000 })[reaction] or 3000
+						rep[#rep + 1] = id; rep[#rep + 1] = reaction; rep[#rep + 1] = Rand(size) - 1; rep[#rep + 1] = size
+					end
+				end
+			end
+
 			local ilvl = level >= 60 and 58 + Rand(16) or level - 4
 			g.chars[name] = {
 				level = level, ilvl = ilvl, gs = level >= 60 and ilvl * 22 + Rand(200) or 0, profs = profs, att = att, prog = prog,
-				spec = Spec(class, role, role2), rcp = rcp, own = own, u = now - Rand(72) * 3600, by = name,
+				spec = Spec(class, role, role2), rcp = rcp, own = own, rq = rq, rep = rep, u = now - Rand(72) * 3600, by = name,
 			}
 		end
 	end

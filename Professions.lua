@@ -15,6 +15,7 @@ ns.Recipes = R
 R.CATEGORIES = {
 	{ key = "LEGENDARY", label = L["Legendary"] },
 	{ key = "CONSUME", label = L["Raid consumables"] },
+	{ key = "FOOD", label = L["Buff food"] },
 	{ key = "ENCHANT", label = L["Raid enchants"] },
 	{ key = "MATS", label = L["Key materials"] },
 	{ key = "EPIC", label = L["Epic gear"] },
