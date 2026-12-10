@@ -316,23 +316,6 @@ function Events:BuildLockouts(d)
 	v.body:SetPoint("TOPLEFT", v.reset, "BOTTOMLEFT", 0, -14)
 	v.body:SetPoint("RIGHT", -14, 0)
 	v.body:SetSpacing(4)
-
-	-- Everyone's raid IDs, as their addons report them.
-	v.guildTitle = W.Label(v, L["Guild raid IDs"], "GameFontNormal")
-	v.guildTitle:SetPoint("TOPLEFT", v.body, "BOTTOMLEFT", 0, -16)
-	v.guild = W.ScrollList(v, 52, function(row, data) self:InitLockRow(row, data) end)
-	v.guildNote = W.Label(v, L["Each member's Starhall shares their own raid IDs. The game doesn't let anyone read another player's lockouts, so members without the addon aren't listed."],
-		"GameFontDisableSmall")
-	v.guildNote:SetPoint("TOPLEFT", v.guildTitle, "BOTTOMLEFT", 0, -4)
-	v.guildNote:SetPoint("RIGHT", -26, 0)
-	v.guildNote:SetJustifyH("LEFT")
-	v.guild:SetPoint("TOPLEFT", v.guildNote, "BOTTOMLEFT", -6, -4)
-	v.guild:SetPoint("BOTTOMRIGHT", -26, 8)
-	v.guildEmpty = W.Label(v, L["Nobody in the guild has reported a raid ID yet. Members need this addon (and to log in once)."],
-		"GameFontDisableSmall", "CENTER")
-	v.guildEmpty:SetPoint("TOP", v.guild, "TOP", 0, -14)
-	v.guildEmpty:SetPoint("LEFT", 14, 0)
-	v.guildEmpty:SetPoint("RIGHT", -14, 0)
 end
 
 -- Names in this client's language only, never another member's language:
@@ -472,10 +455,36 @@ function Events:RenderLockouts()
 			l.extended and GRAY_FONT_COLOR:WrapTextInColorCode(L[" (extended)"]) or "")
 	end
 	v.body:SetText(#lines > 0 and table.concat(lines, "\n") or GRAY_FONT_COLOR:WrapTextInColorCode(L["You are not saved to any raid or dungeon."]))
-	local groups = (ns.Demo and ns.Demo.active) and {} or Events.GuildLockouts(ns.g and ns.g.chars, ns.Now())
-	for i, g in ipairs(groups) do g.idx = i end
-	v.guild:SetList(groups)
-	v.guildEmpty:SetShown(#groups == 0)
+end
+
+-- The raid a calendar event is for: the raid picked as the event's picture in the calendar
+-- (its map ID and name), else a raid whose full name is in the event title. nil if neither.
+function Events.EventRaid(info, title, groups)
+	if info and info.eventType == 0 and info.textureIndex and C_Calendar.EventGetTextures then
+		local tex = C_Calendar.EventGetTextures(info.eventType)
+		local t = type(tex) == "table" and tex[info.textureIndex]
+		if t and Readable(t) and (t.mapId or t.title) then return { map = t.mapId or 0, name = t.title or "" } end
+	end
+	if type(title) == "string" and title ~= "" and canaccessvalue(title) then
+		local lower, best = title:lower(), nil
+		for _, g in ipairs(groups or {}) do -- the longest raid name in the title wins
+			if g.raid ~= "" and lower:find(g.raid:lower(), 1, true) and (not best or #g.raid > #best.name) then
+				best = { map = g.inst, name = g.raid }
+			end
+		end
+		return best
+	end
+end
+
+-- Guild raid IDs for one raid (by map ID, or by name for members on versions that don't send it).
+function Events.RaidLockouts(groups, raid)
+	local out = {}
+	if not raid then return out end
+	for _, g in ipairs(groups) do
+		if (raid.map > 0 and g.inst == raid.map) or (g.raid == raid.name and raid.name ~= "") then out[#out + 1] = g end
+	end
+	for i, g in ipairs(out) do g.idx = i end
+	return out
 end
 
 function Events:BuildEvent(d)
@@ -506,6 +515,20 @@ function Events:BuildEvent(d)
 	v.note = W.Label(v, "", "GameFontDisableSmall", "CENTER")
 	v.note:SetPoint("CENTER", v.box, "CENTER")
 	v.note:SetWidth(240)
+
+	-- Raid events: the guild's raid IDs for that raid, as members' addons report them.
+	v.lockTitle = W.Label(v, "", "GameFontNormal")
+	v.lockTitle:SetPoint("TOPLEFT", v.box, "BOTTOMLEFT", 6, -10)
+	v.lockTitle:SetPoint("RIGHT", -14, 0)
+	v.lockTitle:SetWordWrap(false)
+	v.locks = W.ScrollList(v, 52, function(row, data) self:InitLockRow(row, data) end)
+	v.locks:SetPoint("TOPLEFT", v.lockTitle, "BOTTOMLEFT", -6, -4)
+	v.locks:SetPoint("BOTTOMRIGHT", -26, 40)
+	v.lockEmpty = W.Label(v, L["Nobody in the guild has reported a raid ID for this raid. Members need this addon (and to log in once)."],
+		"GameFontDisableSmall", "CENTER")
+	v.lockEmpty:SetPoint("TOP", v.locks, "TOP", 0, -14)
+	v.lockEmpty:SetPoint("LEFT", 14, 0)
+	v.lockEmpty:SetPoint("RIGHT", -14, 0)
 
 	v.accept = W.Button(v, CALENDAR_STATUS_ACCEPTED or "Accept", 92)
 	v.accept:SetPoint("BOTTOMLEFT", 8, 10)
@@ -650,6 +673,30 @@ function Events.SetAnswerButtons(v, info, demo)
 end
 
 -- Renders the event opened with C_Calendar.OpenEvent (called on CALENDAR_OPEN_EVENT).
+-- Shows the raid ID section under the sign-ups for a raid event, hides it otherwise.
+function Events:RenderEventLocks(info, data)
+	local v = self.eventView
+	local groups = (ns.Demo and ns.Demo.active) and {} or Events.GuildLockouts(ns.g and ns.g.chars, ns.Now())
+	local raid = Events.EventRaid(info, data.title, groups)
+	local shown = raid ~= nil
+	v.box:ClearAllPoints()
+	v.box:SetPoint("TOPLEFT", 8, -150)
+	if shown then
+		v.box:SetPoint("RIGHT", -26, 0)
+		v.box:SetHeight(math.max(60, (v:GetHeight() - 150 - 40) * 0.5))
+	else
+		v.box:SetPoint("BOTTOMRIGHT", -26, 40)
+	end
+	v.lockTitle:SetShown(shown)
+	v.locks:SetShown(shown)
+	local list = Events.RaidLockouts(groups, raid)
+	v.lockEmpty:SetShown(shown and #list == 0)
+	if not shown then return end
+	local name = raid.name ~= "" and raid.name or (raid.map > 0 and GetRealZoneText and GetRealZoneText(raid.map)) or ""
+	v.lockTitle:SetText((L["Guild raid IDs: %s"]):format(name))
+	v.locks:SetList(list)
+end
+
 function Events:RenderEvent()
 	local v, data = self.eventView, self.selectedEvent
 	if not data then return end
@@ -666,6 +713,7 @@ function Events:RenderEvent()
 			or Locked() and L["Calendar details are hidden while in an instance."]
 			or L["Loading..."])
 		for _, b in ipairs({ v.accept, v.tentative, v.decline }) do b:Disable() end
+		self:RenderEventLocks(nil, data)
 		return
 	end
 
@@ -699,6 +747,7 @@ function Events:RenderEvent()
 
 	if not data.demo then self:ResignUpIfDue(info) end
 	Events.SetAnswerButtons(v, info, data.demo ~= nil)
+	self:RenderEventLocks(info, data)
 end
 
 ---------------------------------------------------------------------------

@@ -516,6 +516,8 @@ T["This client has no %s, so %s won't work."] = "Este cliente não tem %s, entã
 T["the settings page in the game options"] = "a página de configurações nas opções do jogo"
 T["Not in a guild"] = "Fora de uma guilda"
 T["Guild raid IDs"] = "IDs de raide da guilda"
+T["Guild raid IDs: %s"] = "IDs de raide da guilda: %s"
+T["Nobody in the guild has reported a raid ID for this raid. Members need this addon (and to log in once)."] = "Ninguém da guilda informou uma ID desta raide. Os membros precisam deste addon (e entrar no jogo uma vez)."
 T["Each member's Starhall shares their own raid IDs. The game doesn't let anyone read another player's lockouts, so members without the addon aren't listed."] =
 	"O Starhall de cada membro compartilha os próprios IDs de raide. O jogo não deixa ninguém ler os vínculos de outro jogador, então membros sem o addon não aparecem."
 T["Nobody in the guild has reported a raid ID yet. Members need this addon (and to log in once)."] =

@@ -1,5 +1,10 @@
 # Starhall
 
+## 2.9.0
+
+- **Guild raid IDs on raid events:** the guild's raid IDs now show on calendar events for a specific raid, under the sign-ups, and list only that raid. The raid is the one picked as the event's picture in the game's calendar, or the raid named in the event title. Other events don't show them, and the default Raid Lockouts panel now shows only your own lockouts.
+- The new texts are translated.
+
 ## 2.8.1
 
 - **Guild raid IDs, one row per ID:** everyone saved to the same raid ID now shares one row, whatever language their game is in. Before, a member on a German client ("Onyxias Hort") got a second row for the same ID.

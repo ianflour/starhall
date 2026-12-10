@@ -515,6 +515,8 @@ T["This client has no %s, so %s won't work."] = "此客户端没有%s，因此%s
 T["the settings page in the game options"] = "游戏选项中的设置页面"
 T["Not in a guild"] = "不在公会中"
 T["Guild raid IDs"] = "公会团队副本ID"
+T["Guild raid IDs: %s"] = "公会团队副本ID：%s"
+T["Nobody in the guild has reported a raid ID for this raid. Members need this addon (and to log in once)."] = "公会中还没有人报告此团队副本的ID。成员需要安装此插件（并登录一次）。"
 T["Each member's Starhall shares their own raid IDs. The game doesn't let anyone read another player's lockouts, so members without the addon aren't listed."] =
 	"每位成员的 Starhall 会共享自己的团队副本ID。游戏不允许读取其他玩家的副本锁定，因此未安装插件的成员不会列出。"
 T["Nobody in the guild has reported a raid ID yet. Members need this addon (and to log in once)."] =
