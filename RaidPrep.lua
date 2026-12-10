@@ -7,7 +7,7 @@ local L = ns.L
 -- and who can craft it (Professions tab data).
 --
 -- Boss names and order: the game's encounter list (client data, via ForeverDB). Boss
--- abilities: datamined from the client by community guides (untested, may change).
+-- abilities: datamined from the client (game files and launch hotfixes; untested, may change).
 -- Creature types and biomes: community preview, unconfirmed (hence the "?" marks).
 -- Raid sizes, entrances and the Onyxia attunement: Blizzard's raid overview. Item and
 -- recipe IDs are checked against ForeverDB and the Forever client's recipe table.
@@ -97,10 +97,12 @@ local function Join(...)
 	return out
 end
 
--- Bosses: { name, creature type (short), details for the tooltip }. Names and order are the
--- game's own encounter list (client data via ForeverDB, Dec 2026); abilities are datamined from
--- client build 71346 (Dec 9) and the server's hotfixes; creature types are guessed
--- from previews. "?" marks the unconfirmed.
+-- Bosses: { name, creature type (short), details for the tooltip }. Names, order and the
+-- boss-to-encounter mapping come from the client's DungeonEncounter table and the "Conqueror"
+-- achievements (build 71346). Abilities are datamined from that build plus the keys and
+-- hotfixes the server sent at raid launch (Dec 10, 2026), which unlocked the encrypted boss
+-- spells. Which spell belongs to which boss is read from the spell texts and names. Creature
+-- types are partly guessed: "?" marks the unconfirmed.
 Prep.RAIDS = {
 	{
 		key = "BARROW", name = "Barrow Deeps", mapID = 3052, size = 10,
@@ -113,29 +115,34 @@ Prep.RAIDS = {
 		facts = {
 			"Entrances: Mount Hyjal, Winterspring,",
 			"Blackmaw Hold (past Varrox Bleakhoof).",
-			"8 bosses; Sonya Darkhallow likely last.",
-			"Boss data stays encrypted until launch.",
+			"8 bosses, plus Umbrinoth in the game files.",
+			"Bosses 1-5 drop shards for the Brooch",
+			"of the Wardens. It and Watchers reputation",
+			"open the prison with the last bosses.",
 			"Raid weapons: Holy, vs Demons & Undead.",
 		},
 		bosses = {
-			{ "Chillhowl", "Unknown (frost?)", "Replaced Deepscar Matriarch of the BlizzCon demo. No abilities in public data yet." },
-			{ "Elder Tangleclaw", "Beast? Humanoid?" },
-			{ "Khalith the Dreadspinner", "Beast (spider)?", "Spider boss: expect poisons and webs (no abilities datamined yet)." },
-			{ "Well of Sorrow", "Undead / Spirit?" },
-			{ "Amethrax", "Crystal giant?", "Datamined crystal giant spells (Amethyst Cleave, Amethyst Expulsion, Phase Transition) are probably his." },
-			{ "Del'lynar Songwood", "Humanoid? (night elf)" },
-			{ "Ravus and Darlissa", "Beast? (spider pair)", "Two bosses fought together." },
-			{ "Sonya Darkhallow", "Humanoid / Undead?", "Likely the final boss: the only one with a kill statistic in the client." },
+			{ "Chillhowl", "Beast (yeti)", "Rime Slam: 70 frost on the tank; Bitter Cold makes each next one 2% stronger (swap tanks). Snowlder Toss and Stalagmite Upheaval: frost on a player's spot (move). Frigid Squall pulls everyone in for 10 sec. Snowdrift: 70 frost every 2 sec while in it." },
+			{ "Well of Sorrow", "Elemental (water)?", "Summons Corrupted Tears. Merciless Flood and Violent Swell hit the whole raid; Hydraulic Press: 90 on the tank." },
+			{ "Amethrax", "Crystal giant?", "Crystal Breaker: 691 in a cone with knockback; Jagged Wounds makes the next one 50% stronger (swap tanks). Amethyst Cleave: 691 split among everyone hit (stack up). Feeds on amethyst crystals, then Amethyst Expulsion. Geode Pulse and Unstable Amethyst: arcane damage over time." },
+			{ "Khalith the Dreadspinner", "Beast (spider)", "Shares health with Broodweaver Arrax. Coiled Gallows: web traps hold anyone who touches them until the web is destroyed. Paralyzing Venom: 10 sec stun. Dreadful Pierce: 300 on the tank. Ruinous Blight: 75 nature to all, then 12 every 3 sec. Swollen Horrors burst into Deathvenom Skitterers." },
+			{ "Elder Tangleclaw", "Humanoid (furbolg)", "Summons 2 of 4 totems. Earth: Earthen Rumblers, one more every 5 sec. Fire: Flame Nova on the raid, 20% stronger each time. Water: Crushing Waters traps a player in a bubble (break it). Wind: each of his hits gives +10% attack speed (kill the totem to reset). Chain Lightning. At 0% he brings back every missing totem and heals the others." },
+			{ "Ravus and Darlissa", "Demon (sayaad)", "Encounter \"Torment of the Sayaad\". They share health. Primal Attraction pulls players toward their soulmate; reaching it charms them (Love Crazed), and Heartbreak kills a charmed player. At 7 charmed subjects one of them enrages. Passion Nova: 80 shadow nearby. Ravish: 310 on the tank." },
+			{ "Del'lynar Songwood", "Humanoid (night elf)?", "Arcane Orb: 4 charges, flies at his target. Each player it hits takes 25 arcane and +500% orb damage for 30 sec; it erupts for each charge left. Runic Tempest: a player deals arcane damage around them for 12 sec (move away). His immune Arcane Images cast Arcane Cascade; Inexorable Advance leaves Overflowing Mana pools. Time Stop: raid stunned 12 sec." },
+			{ "Sonya Darkhallow", "Humanoid (warden)", "Encounter \"The Fallen Warden\". Fan of Knives and Shadow Barrage around her; Shadow Strike: shadow damage over time, -25% speed, -95% armor. Enveloping Shadows: she vanishes, shadow damage to all, Shadowstep waves at players. Shadow and poison traps root for 6 sec. Avatar of Vengeance: 99% less damage taken, reflects spells, summons invulnerable spirits." },
+			{ "Umbrinoth", "Demon (pit lord)", "In the game files as a 9th encounter, but not in the achievement: maybe hidden. Marks of the Legion on 2 players: Mark of Doom kills them and those nearby after 10 sec, and dispelling it deals 600 shadow nearby (spread out first); Mark of Chaos leaves Legion Flames, then an Infernal. Nether Tears spawn Fel Imps; Felguards and Felhunters too. Infernal Slash: 270 fire split in a cone. Rain of Chaos, Cave In (2 sec stun)." },
 		},
 		consumables = Join({
-			{ r = { 17575 }, note = "Chillhowl? (frost, unconfirmed)" },
-			{ r = { 17578 }, note = "barrow spirits & undead (shadow)" },
-			{ r = { 17577 }, note = "Amethrax? (crystal magic)" },
+			{ r = { 17575 }, note = "frost: Chillhowl" },
+			{ r = { 17578 }, note = "shadow: Sonya, Ravus & Darlissa, Mark of Doom" },
+			{ r = { 17577 }, note = "arcane: Del'lynar, Amethrax" },
+			{ r = { 17576 }, note = "nature: Khalith's Ruinous Blight, Tangleclaw" },
+			{ r = { 17574 }, note = "fire: Umbrinoth, Tangleclaw's Flame Nova" },
 			{ items = { 13180 }, note = "AoE damage to undead" },
-			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (spiders, Tangleclaw?)" },
-			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Chillhowl?)" },
+			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (Chillhowl, Khalith)" },
+			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Well of Sorrow?)" },
 		}, CLEANSE, {
-			{ r = { 6624 }, note = "stun & snare immunity (spiders' webs)" },
+			{ r = { 6624 }, note = "stun & root immunity (webs, traps, Paralyzing Venom)" },
 		}, HEAL_MANA, BURST, NATURAL_FLASKS, FLASKS, ELIXIRS),
 		food = FOOD,
 		equipment = {
@@ -168,14 +175,14 @@ Prep.RAIDS = {
 			"At the summit of Mount Hyjal.",
 			"Route: Everlook, Darkwhisper Gorge,",
 			"then the Summit of Eternity flight point.",
-			"13 bosses; The Wild King likely last.",
-			"Opens with a guardian, then paths split.",
+			"13 bosses; The Wild King is last.",
+			"Bandalar first, then three paths split.",
 			"Fear answers: Fear Ward, Tremor Totem.",
 		},
 		bosses = {
-			{ "Bandalar", "Elemental?" },
-			{ "Ancient of Decay", "Elemental? Undead?", "An ancient of decay: expect disease or nature damage (no abilities datamined yet)." },
-			{ "Time-Lost Battalion", "Humanoid?", "Datamined: Time-Lost Arrow." },
+			{ "Bandalar", "Humanoid (centaur)", "Wild Slash: 170 nature in a 15 yd cone (face him away). Entangling Roots: 9 sec root. Heaven's Wrath: after 6 sec, 90 nature to the player and those nearby (spread out). Force of Nature: Treants (AoE them down). Thorns Aura, Barkskin, Tranquility." },
+			{ "Ancient of Decay", "Elemental? Undead?", "Mycosis: 15 nature per sec, and Spore-Scarred: +20% nature damage taken. Rotting Breath: -25% healing taken for 30 sec. Putrid Strike: 300 on the tank. Marked for Detonation: he fixes on a player, then Withering Detonation. Festering Outburst: big hit with knockback. Curative Spores heal fungal adds 10% every 0.5 sec: pull them out." },
+			{ "Time-Lost Battalion", "Humanoid?", "Datamined: Time-Lost Arrow. Summons troops every 20 sec: huntresses, dryads, archers, treants, Druids of the Claw and of the Talon." },
 			{ "Sylvestris Dusksong", "Humanoid? (night elf)", "Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken). Likely hers: Rain of Arrows, Ricochet, Charged Shot; Stormwraith's Storm Leap slows by 30%." },
 			{ "Old Gloomlurker", "Beast? Undead?", "Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail. The healing is Renewing Fog." },
 			{ "Gharalis the Abyssal", "Undead? (crocolisk)", "Datamined: Rotting Spit (shadow damage where the acid lands), Unstable Possession (+5% damage dealt, +20% damage taken)." },
@@ -184,7 +191,7 @@ Prep.RAIDS = {
 			{ "Elder Minderel", "Elemental? Humanoid?", "Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage." },
 			{ "Tracker Stillwind", "Humanoid?", "Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot." },
 			{ "Council of Thorns", "Humanoid? Elemental?", "Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; melee attackers take nature damage), Enfeeble (curse: 25% less damage dealt after 10 sec), Bloom (poison), Wither (30% slower movement, attacks and casts), Faerie Fire. Decurse and cure poison." },
-			{ "Nythus the Dreambound", "Dragonkin?", "Datamined: Unstable Dream (30 sec: raid gains mana regeneration and haste, deals and takes 15% more damage; he regains no mana), Emerald Stasis (players commune to subdue him), Dreamless Waking (10 sec stun, he takes double damage). Probably: Dreamfall (raid-wide nature damage)." },
+			{ "Nythus the Dreambound", "Dragonkin?", "Datamined: Unstable Dream (30 sec: raid gains mana regeneration and haste, deals and takes 15% more damage; he regains no mana), Emerald Stasis (players commune to subdue him), Dreamless Waking (10 sec stun, he takes double damage), Marked for Detonation (he fixes on a player). Probably: Dreamfall (raid-wide nature damage)." },
 			{ "The Wild King", "Beast? (wild god)", "Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Royal Defiance (Nordrassil: +20% damage, +10% haste), Assimilation (pools that drain your health into him), Convoke the Spirits (exploding spirit every 8 sec), Dreadful Screech (fear, 10 sec), Dire Laceration (50% less healing taken, 30 sec), Savage Slam (4 sec stun, 15 yards), Wild Form (15 sec cast: raven, spider and thunder lizard forms)." },
 		},
 		consumables = Join({
@@ -193,7 +200,7 @@ Prep.RAIDS = {
 			{ r = { 17576 }, note = "nature: Council of Thorns, Wild King's pools" },
 			{ r = { 17575 }, note = "Freezing Arrow traps (frost)" },
 			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (Wild King?)" },
-			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Bandalar?, Minderel?)" },
+			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Elder Minderel?)" },
 		}, Rows(CLEANSE, { [17572] = "poison & disease (Council of Thorns, Ancient of Decay?)" }), {
 			{ r = { 6624 }, note = "stuns & roots: Savage Slam, Fractured Soul, Bloom" },
 		}, HEAL_MANA, BURST, NATURAL_FLASKS, FLASKS,

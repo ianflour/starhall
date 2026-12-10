@@ -1,5 +1,15 @@
 # Starhall
 
+## 2.7.6
+
+- **Raid Prep, raids are live:** when the raids opened, the server sent the keys for the encrypted boss data. Raid Prep now uses the decrypted game data:
+  - **Barrow Deeps:** every boss now has its datamined abilities. The game files list a ninth encounter, Umbrinoth, a pit lord who isn't in the Conqueror of the Deeps achievement; he's listed last.
+    - The order now follows the game's encounter list: Chillhowl (a yeti), Well of Sorrow, Amethrax, Khalith the Dreadspinner, Elder Tangleclaw (a furbolg shaman with four totems), Ravus and Darlissa (two sayaad), Del'lynar Songwood, Sonya Darkhallow and Umbrinoth.
+    - The raid facts now explain the Brooch of the Wardens: the first five bosses drop its shards, and it opens the prison with the last bosses, together with Watchers reputation.
+    - The protection potion notes now name each boss's damage type. Fire protection is new, for Umbrinoth and Tangleclaw's Flame Nova.
+  - **Hyjal Summit:** Bandalar is a centaur and now lists Wild Slash, Entangling Roots, Heaven's Wrath and Force of Nature. Ancient of Decay and Time-Lost Battalion now list their abilities too, and Nythus gains Marked for Detonation. The Wild King is confirmed as the last boss.
+  - All new texts are translated.
+
 ## 2.7.5
 
 - **Raids & Events, switching your answer:** you can now switch between Tentative and Accepted on a guild sign-up event. Before, Accept did nothing once you had answered Tentative. The button for the answer you already gave is greyed out, so the other choices are clear. On sign-up events the third button is now Remove, which takes you off the list, as in the game's calendar.
