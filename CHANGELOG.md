@@ -1,5 +1,10 @@
 # Starhall
 
+## 2.8.1
+
+- **Guild raid IDs, one row per ID:** everyone saved to the same raid ID now shares one row, whatever language their game is in. Before, a member on a German client ("Onyxias Hort") got a second row for the same ID.
+- **Always your game's language:** the raid and the killed bosses are named in your own game's language, never in a guildmate's. If your game can't name the bosses (you aren't saved there and nobody in your language reported them), the row shows the count, e.g. "1/1 bosses". Members need this version for their raids to be named this way.
+
 ## 2.8.0
 
 - **Raid Prep, who gains the most:** every consumable, food and item now shows which classes and specs gain the most from it. A new "For" column shows class icons. The tooltip and the side panel list the classes, with specs where only some of a class benefit, e.g. Mage (Fire), Warlock (Destruction). Items that help the whole raid, such as protection potions, show "All".

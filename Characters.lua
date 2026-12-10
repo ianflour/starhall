@@ -355,28 +355,51 @@ end
 
 -- Raid IDs I'm saved to (raids only), for the guild's raid ID overview in the Raids &
 -- Events tab: { raid, lockout ID, bosses killed, bosses, expires (server epoch),
--- difficulty, size, { killed boss names } }. The ID is the same for everyone saved together.
+-- difficulty, size, { killed boss names }, instance ID, game language, { killed boss positions } }.
+-- The ID is the same for everyone saved together. Names are in the sender's language; the instance
+-- ID and boss positions let every client show the raid and bosses in its own language.
 local readable = canaccessvalue or function(v) return not (issecretvalue and issecretvalue(v)) end
 function Chars.CollectLockouts()
 	local out = {}
 	if not (GetNumSavedInstances and GetSavedInstanceInfo) then return out end
 	local now = ns.Now()
 	for i = 1, GetNumSavedInstances() do
-		local name, id, reset, _, locked, extended, _, isRaid, size, diff, total, killed = GetSavedInstanceInfo(i)
+		local name, id, reset, _, locked, extended, _, isRaid, size, diff, total, killed, _, instanceID = GetSavedInstanceInfo(i)
 		if readable(name) and readable(id) and readable(reset) and type(name) == "string" and type(id) == "number"
 			and isRaid and (locked or extended) and type(reset) == "number" and reset > 0 then
-			local dead = {}
+			local dead, deadAt = {}, {}
 			if GetSavedInstanceEncounterInfo then
 				for j = 1, tonumber(total) or 0 do
 					local boss, _, isKilled = GetSavedInstanceEncounterInfo(i, j)
-					if isKilled and type(boss) == "string" and readable(boss) then dead[#dead + 1] = boss end
+					if isKilled and readable(isKilled) then
+						deadAt[#deadAt + 1] = j
+						if type(boss) == "string" and readable(boss) then dead[#dead + 1] = boss end
+					end
 				end
 			end
-			out[#out + 1] = { name, id, tonumber(killed) or 0, tonumber(total) or 0, now + reset, diff or "", tonumber(size) or 0, dead }
+			local inst = readable(instanceID) and tonumber(instanceID) or 0
+			out[#out + 1] = { name, id, tonumber(killed) or 0, tonumber(total) or 0, now + reset, diff or "", tonumber(size) or 0, dead,
+				inst, ns.GameLocale(), deadAt }
 		end
 	end
 	table.sort(out, function(a, b) return a[1] < b[1] end)
 	return out
+end
+
+-- My own client's boss names for a raid instance I'm saved to: { [position] = name }, or nil.
+function Chars.MyBossNames(instanceID)
+	if not (instanceID and instanceID > 0 and GetNumSavedInstances and GetSavedInstanceInfo and GetSavedInstanceEncounterInfo) then return nil end
+	for i = 1, GetNumSavedInstances() do
+		local inst, total = select(14, GetSavedInstanceInfo(i)), select(11, GetSavedInstanceInfo(i))
+		if readable(inst) and inst == instanceID then
+			local names = {}
+			for j = 1, tonumber(total) or 0 do
+				local boss = GetSavedInstanceEncounterInfo(i, j)
+				if type(boss) == "string" and readable(boss) then names[j] = boss end
+			end
+			return names
+		end
+	end
 end
 
 local function Fingerprint(c)

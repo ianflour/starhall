@@ -335,26 +335,69 @@ function Events:BuildLockouts(d)
 	v.guildEmpty:SetPoint("RIGHT", -14, 0)
 end
 
--- One entry per raid and raid ID, with who is saved to it and how far it is.
+-- Names in this client's language only, never another member's language:
+--   raid:   the client names it from the instance ID; else a report from a member whose game is
+--           in my language (mine first); else, for old versions that send neither, any report.
+--   bosses: my own client's names for the killed positions (if I'm saved there too); else the
+--           names from a same-language report that knows as many kills; else none ("3/9 bosses").
+local function Localize(g, reports, me, locale)
+	local zone = g.inst > 0 and GetRealZoneText and GetRealZoneText(g.inst)
+	local same = {}
+	for _, r in ipairs(reports) do
+		if r.locale == locale then same[#same + 1] = r end
+	end
+	table.sort(same, function(a, b) if (a.who == me) ~= (b.who == me) then return a.who == me end return a.who < b.who end)
+	if type(zone) == "string" and zone ~= "" then g.raid = zone
+	elseif same[1] then g.raid = same[1].raid
+	else
+		g.raid = reports[1].raid
+		for _, r in ipairs(reports) do if r.raid < g.raid then g.raid = r.raid end end
+	end
+	g.dead = nil
+	local best
+	for _, r in ipairs(reports) do if r.killed == g.killed and #r.deadAt > 0 then best = r break end end
+	local mine = best and ns.Chars.MyBossNames and ns.Chars.MyBossNames(g.inst)
+	if mine then
+		local names = {}
+		for _, j in ipairs(best.deadAt) do if mine[j] then names[#names + 1] = mine[j] end end
+		if #names == #best.deadAt then g.dead = names end
+	end
+	if not g.dead then
+		for _, r in ipairs(same) do
+			if r.killed == g.killed and #r.dead > 0 then g.dead = r.dead break end
+		end
+	end
+end
+
+-- One entry per raid ID (the same for everyone saved together, whatever language their game is
+-- in), with who is saved to it and how far it is.
 function Events.GuildLockouts(chars, now)
 	local groups, byKey = {}, {}
 	for name, c in pairs(chars or {}) do
 		for _, l in ipairs(c.lock or {}) do
 			if l[5] > now then
-				local key = l[1] .. "|" .. l[2]
+				local key = l[2]
 				local g = byKey[key]
 				if not g then
-					g = { raid = l[1], id = l[2], killed = -1, total = l[4], expires = l[5], diff = l[6], members = {}, dead = {} }
+					g = { raid = l[1], id = l[2], killed = -1, total = l[4], expires = l[5], diff = l[6], members = {}, dead = {},
+						inst = 0, reports = {} }
 					byKey[key] = g
 					groups[#groups + 1] = g
 				end
 				g.members[#g.members + 1] = name
-				if l[3] > g.killed then g.killed, g.dead = l[3], l[8] end -- the latest report knows the most kills
+				if (l[9] or 0) > 0 then g.inst = l[9] end
+				g.reports[#g.reports + 1] = { who = name, raid = l[1], locale = l[10] or "", killed = l[3], dead = l[8] or {}, deadAt = l[11] or {} }
+				if l[3] > g.killed then g.killed = l[3] end -- the latest report knows the most kills
 				if l[5] > g.expires then g.expires = l[5] end
 			end
 		end
 	end
-	for _, g in ipairs(groups) do table.sort(g.members) end
+	local me, locale = ns.Me and ns.Me(), ns.GameLocale()
+	for _, g in ipairs(groups) do
+		table.sort(g.members)
+		Localize(g, g.reports, me, locale)
+		g.reports = nil
+	end
 	table.sort(groups, function(a, b)
 		if a.raid ~= b.raid then return a.raid < b.raid end
 		if #a.members ~= #b.members then return #a.members > #b.members end

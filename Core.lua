@@ -140,6 +140,12 @@ function ns.FullName(name)
 	return name
 end
 
+-- The game's interface language ("deDE"...), "" if the client won't say.
+function ns.GameLocale()
+	local l = GetLocale and GetLocale()
+	return type(l) == "string" and l or ""
+end
+
 function ns.Me()
 	if not ns.me then
 		if RegionalNames() then
@@ -484,7 +490,13 @@ local function CleanLocks(list)
 				if type(b) == "string" then dead[#dead + 1] = Str(b, 40) end
 				if #dead >= 20 then break end
 			end
-			out[#out + 1] = { Str(l[1], 60), l[2], Num(l[3]), Num(l[4]), Num(l[5]), Str(l[6], 30), Num(l[7]), dead }
+			local deadAt = {}
+			for _, j in ipairs(type(l[11]) == "table" and l[11] or {}) do
+				if type(j) == "number" and j >= 1 and j <= 40 then deadAt[#deadAt + 1] = j end
+				if #deadAt >= 20 then break end
+			end
+			out[#out + 1] = { Str(l[1], 60), l[2], Num(l[3]), Num(l[4]), Num(l[5]), Str(l[6], 30), Num(l[7]), dead,
+				Num(l[9]), Str(l[10], 8), deadAt }
 		end
 		if #out >= 12 then break end
 	end
