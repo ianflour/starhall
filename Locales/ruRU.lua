@@ -890,3 +890,8 @@ T["Datamined: Time-Lost Arrow. Summons troops every 20 sec: huntresses, dryads, 
 T["Datamined: Unstable Dream (30 sec: raid gains mana regeneration and haste, deals and takes 15% more damage; he regains no mana), Emerald Stasis (players commune to subdue him), Dreamless Waking (10 sec stun, he takes double damage), Marked for Detonation (he fixes on a player). Probably: Dreamfall (raid-wide nature damage)."] =
 	"Извлечено: Unstable Dream (30 сек.: рейд получает восполнение маны и скорость, наносит и получает на 15% больше урона; он не восполняет ману), Emerald Stasis (игроки взывают к Изумрудному Сну, чтобы подчинить его), Dreamless Waking (оглушение на 10 сек., он получает двойной урон), Marked for Detonation (он преследует игрока). Вероятно: Dreamfall (урон от сил природы всему рейду)."
 T["+105 spell damage vs elementals for 5 min (Elder Minderel?)"] = "+105 к урону от заклинаний против элементалей на 5 мин. (Elder Minderel?)"
+T["staff, 1 hour: +1% spell crit (casters)"] = "посох, 1 час: +1% крит заклинаний (заклинатели)"
+T["staff, 1 hour: +0.5% spell hit (casters)"] = "посох, 1 час: +0,5% меткость заклинаний (заклинатели)"
+T["staff, 1 hour: +20 fire damage (fire mages, warlocks)"] = "посох, 1 час: +20 к урону от огня (маги огня, чернокнижники)"
+T["staff, 1 hour: +20 frost damage (frost mages)"] = "посох, 1 час: +20 к урону от магии льда (маги льда)"
+T["staff, 1 hour: effect still encrypted in the game files"] = "посох, 1 час: эффект в файлах игры пока зашифрован"

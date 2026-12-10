@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.7.7
+
+- **Raid Prep, staff imbue scrolls:** all three raids now list Forever's staff imbue scrolls, which last one hour on a staff: Imbue Precision (+1% spell crit), Imbue Accuracy (+0.5% spell hit), Imbue Greater Flame (+20 fire damage), Imbue Greater Frost (+20 frost damage) and Imbue Spellbreak. Spellbreak's effect is still encrypted in the game files. As with other consumables, Raid Prep shows who in the guild has them. The new texts are translated.
+
 ## 2.7.6
 
 - **Raid Prep, raids are live:** when the raids opened, the server sent the keys for the encrypted boss data. Raid Prep now uses the decrypted game data:

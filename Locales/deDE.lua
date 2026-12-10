@@ -819,3 +819,8 @@ T["Datamined: Time-Lost Arrow. Summons troops every 20 sec: huntresses, dryads, 
 T["Datamined: Unstable Dream (30 sec: raid gains mana regeneration and haste, deals and takes 15% more damage; he regains no mana), Emerald Stasis (players commune to subdue him), Dreamless Waking (10 sec stun, he takes double damage), Marked for Detonation (he fixes on a player). Probably: Dreamfall (raid-wide nature damage)."] =
 	"Ausgelesen: Unstable Dream (30 Sek.: Schlachtzug erhält Manaregeneration und Tempo, verursacht und erleidet 15% mehr Schaden; er regeneriert kein Mana), Emerald Stasis (Spieler kommunizieren, um ihn zu bändigen), Dreamless Waking (10 Sek. Betäubung, er nimmt doppelten Schaden), Marked for Detonation (er fixiert einen Spieler). Wohl auch: Dreamfall (Naturschaden am ganzen Schlachtzug)."
 T["+105 spell damage vs elementals for 5 min (Elder Minderel?)"] = "+105 Zauberschaden gegen Elementare für 5 Min. (Elder Minderel?)"
+T["staff, 1 hour: +1% spell crit (casters)"] = "Stab, 1 Stunde: +1% Zauberkrit (Zauberwirker)"
+T["staff, 1 hour: +0.5% spell hit (casters)"] = "Stab, 1 Stunde: +0,5% Zaubertrefferchance (Zauberwirker)"
+T["staff, 1 hour: +20 fire damage (fire mages, warlocks)"] = "Stab, 1 Stunde: +20 Feuerschaden (Feuermagier, Hexenmeister)"
+T["staff, 1 hour: +20 frost damage (frost mages)"] = "Stab, 1 Stunde: +20 Frostschaden (Frostmagier)"
+T["staff, 1 hour: effect still encrypted in the game files"] = "Stab, 1 Stunde: Effekt in den Spieldateien noch verschlüsselt"

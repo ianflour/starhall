@@ -74,6 +74,15 @@ local ELIXIRS = {
 local BURST = {
 	{ r = { 1251740, 1251734, 1251747 }, note = "30 sec burst" },
 }
+-- Forever's staff imbue scrolls (1 hour, staff only; effects from the client's spell data).
+-- Spellbreak's spell is still encrypted in the game files.
+local STAFF_IMBUES = {
+	{ items = { 277502 }, note = "staff, 1 hour: +1% spell crit (casters)" },
+	{ items = { 277494 }, note = "staff, 1 hour: +0.5% spell hit (casters)" },
+	{ items = { 277500 }, note = "staff, 1 hour: +20 fire damage (fire mages, warlocks)" },
+	{ items = { 277501 }, note = "staff, 1 hour: +20 frost damage (frost mages)" },
+	{ items = { 277503 }, note = "staff, 1 hour: effect still encrypted in the game files" },
+}
 -- Buff food: one Well Fed buff at a time. Effects as changed by Forever (client spell data).
 local FOOD = {
 	{ r = { 1225762, 1225763 }, note = "feast for the raid: +20 AP, +23 spell damage, +44 healing, +10 stamina" },
@@ -143,7 +152,7 @@ Prep.RAIDS = {
 			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Well of Sorrow?)" },
 		}, CLEANSE, {
 			{ r = { 6624 }, note = "stun & root immunity (webs, traps, Paralyzing Venom)" },
-		}, HEAL_MANA, BURST, NATURAL_FLASKS, FLASKS, ELIXIRS),
+		}, HEAL_MANA, BURST, STAFF_IMBUES, NATURAL_FLASKS, FLASKS, ELIXIRS),
 		food = FOOD,
 		equipment = {
 			{ items = { 277136 }, note = "opens Vord'anaar Prison inside (datamined)" },
@@ -203,7 +212,7 @@ Prep.RAIDS = {
 			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Elder Minderel?)" },
 		}, Rows(CLEANSE, { [17572] = "poison & disease (Council of Thorns, Ancient of Decay?)" }), {
 			{ r = { 6624 }, note = "stuns & roots: Savage Slam, Fractured Soul, Bloom" },
-		}, HEAL_MANA, BURST, NATURAL_FLASKS, FLASKS,
+		}, HEAL_MANA, BURST, STAFF_IMBUES, NATURAL_FLASKS, FLASKS,
 		Rows(ELIXIRS, { [26277] = "+40 fire damage: Elder Minderel takes 25% more while frozen" })),
 		food = FOOD,
 		equipment = {
@@ -239,7 +248,7 @@ Prep.RAIDS = {
 			{ r = { 17574 }, note = "breaths & fireballs" },
 			{ items = { 12455 }, note = "+15 fire resistance" },
 			{ r = { 17570 }, note = "tanks" },
-		}, HEAL_MANA, BURST, FLASKS, ELIXIRS),
+		}, HEAL_MANA, BURST, STAFF_IMBUES, FLASKS, ELIXIRS),
 		food = FOOD,
 		equipment = {
 			{ items = { 16309 }, note = "required to enter (in bags)" },

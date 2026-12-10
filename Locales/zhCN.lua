@@ -853,3 +853,8 @@ T["Datamined: Time-Lost Arrow. Summons troops every 20 sec: huntresses, dryads, 
 T["Datamined: Unstable Dream (30 sec: raid gains mana regeneration and haste, deals and takes 15% more damage; he regains no mana), Emerald Stasis (players commune to subdue him), Dreamless Waking (10 sec stun, he takes double damage), Marked for Detonation (he fixes on a player). Probably: Dreamfall (raid-wide nature damage)."] =
 	"解析：Unstable Dream（30秒：团队获得法力回复和急速，造成和受到的伤害提高15%；他不再回复法力）、Emerald Stasis（玩家与翡翠梦境交流以压制他）、Dreamless Waking（昏迷10秒，他受到双倍伤害）、Marked for Detonation（他盯上一名玩家）。可能还有：Dreamfall（全团自然伤害）。"
 T["+105 spell damage vs elementals for 5 min (Elder Minderel?)"] = "对元素生物法术伤害+105，持续5分钟（Elder Minderel？）"
+T["staff, 1 hour: +1% spell crit (casters)"] = "法杖，1 小时：+1% 法术暴击（施法者）"
+T["staff, 1 hour: +0.5% spell hit (casters)"] = "法杖，1 小时：+0.5% 法术命中（施法者）"
+T["staff, 1 hour: +20 fire damage (fire mages, warlocks)"] = "法杖，1 小时：+20 火焰伤害（火法、术士）"
+T["staff, 1 hour: +20 frost damage (frost mages)"] = "法杖，1 小时：+20 冰霜伤害（冰法）"
+T["staff, 1 hour: effect still encrypted in the game files"] = "法杖，1 小时：效果在游戏文件中仍被加密"
