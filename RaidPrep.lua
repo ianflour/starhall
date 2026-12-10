@@ -33,71 +33,75 @@ local function Rows(list, overrides)
 	return out
 end
 local HEAL_MANA = {
-	{ r = { 17556 }, note = "emergency heal (1050-1750)" },
-	{ r = { 17580 }, note = "healers & casters: mana (1350-2250)" },
+	{ r = { 17556 }, note = "emergency heal (1050-1750)", best = { "TANK", "ALL" } },
+	{ r = { 17580 }, note = "healers & casters: mana (1350-2250)", best = { "HEAL", "SPELL" } },
 }
 local FLASKS = {
-	{ r = { 17635 }, note = "+1200 max health (tanks)" },
-	{ r = { 17636 }, note = "+2000 max mana (healers)" },
-	{ r = { 17637 }, note = "+150 spell damage (casters)" },
+	{ r = { 17635 }, note = "+1200 max health (tanks)", best = { "TANK" } },
+	{ r = { 17636 }, note = "+2000 max mana (healers)", best = { "HEAL" } },
+	{ r = { 17637 }, note = "+150 spell damage (casters)", best = { "SPELL" } },
 }
 -- Forever's own flasks: bonus only in Mount Hyjal, Hyjal Summit and Barrow Deeps (datamined).
 local NATURAL_FLASKS = {
-	{ r = { 1293559 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps" },
-	{ r = { 1293560 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps" },
-	{ r = { 1293561 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps" },
-	{ r = { 1293562 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps" },
+	-- Accuracy: hit chance. Aggression: crit. Precision: less dodged/parried. Swiftness: haste.
+	{ r = { 1293559 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps", best = { "MELEE", "HUNTER" } },
+	{ r = { 1293560 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps", best = { "ROGUE", "WARRIOR:Fury", "HUNTER", "MAGE" } },
+	{ r = { 1293561 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps", best = { "MELEE", "TANK" } },
+	{ r = { 1293562 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps", best = { "PHYS", "SPELL" } },
 }
 local ELIXIRS = {
-	{ r = { 17571 }, note = "+25 agility, +2% crit (physical)" },
-	{ r = { 11472 }, note = "+25 strength (melee)" },
-	{ r = { 17557 }, note = "+18 strength & stamina (tanks, melee)" },
-	{ r = { 17573 }, note = "+35 spell damage (casters)" },
-	{ r = { 11476 }, note = "+40 shadow damage (warlocks, shadow priests)" },
-	{ r = { 26277 }, note = "+40 fire damage (fire mages, warlocks)" },
-	{ r = { 21923 }, note = "+15 frost damage (frost mages)" },
-	{ r = { 24365 }, note = "+12 mana every 5 sec (healers)" },
-	{ r = { 17555 }, note = "+18 intellect & spirit (healers)" },
-	{ r = { 17554 }, note = "+450 armor (tanks)" },
+	{ r = { 17571 }, note = "+25 agility, +2% crit (physical)", best = { "ROGUE", "HUNTER", "DRUID:Feral", "WARRIOR:Fury" } },
+	{ r = { 11472 }, note = "+25 strength (melee)", best = { "WARRIOR", "PALADIN:Retribution", "SHAMAN:Enhancement", "DRUID:Feral" } },
+	{ r = { 17557 }, note = "+18 strength & stamina (tanks, melee)", best = { "TANK", "WARRIOR:Fury" } },
+	{ r = { 17573 }, note = "+35 spell damage (casters)", best = { "SPELL" } },
+	{ r = { 11476 }, note = "+40 shadow damage (warlocks, shadow priests)", best = { "WARLOCK:Affliction", "WARLOCK:Demonology", "PRIEST:Shadow" } },
+	{ r = { 26277 }, note = "+40 fire damage (fire mages, warlocks)", best = { "MAGE:Fire", "WARLOCK:Destruction" } },
+	{ r = { 21923 }, note = "+15 frost damage (frost mages)", best = { "MAGE:Frost" } },
+	{ r = { 24365 }, note = "+12 mana every 5 sec (healers)", best = { "HEAL" } },
+	{ r = { 17555 }, note = "+18 intellect & spirit (healers)", best = { "PRIEST:Holy", "PRIEST:Discipline", "DRUID:Restoration", "SHAMAN:Restoration" } },
+	{ r = { 17554 }, note = "+450 armor (tanks)", best = { "TANK" } },
 	-- Forever's new elixirs (effects from the client's spell data).
-	{ r = { 1250778 }, note = "+400 health, +500 armor" },
-	{ r = { 1250800 }, note = "+25 strength, +2% crit (melee)" },
-	{ r = { 1250799 }, note = "+18 strength & agility (physical)" },
-	{ r = { 1250777 }, note = "+25 agility & intellect (hunters)" },
-	{ r = { 1250786 }, note = "+25 intellect, +2% crit (casters)" },
-	{ r = { 1250792 }, note = "+40 nature damage (druids, shamans)" },
-	{ r = { 1250782 }, note = "+40 healing (healers)" },
-	{ r = { 1250790 }, note = "+20 mana every 5 sec (healers)" },
-	{ r = { 1250787, 1250797 }, note = "+25 spirit, +2% crit (healers)" },
+	{ r = { 1250778 }, note = "+400 health, +500 armor", best = { "TANK" } },
+	{ r = { 1250800 }, note = "+25 strength, +2% crit (melee)", best = { "WARRIOR:Fury", "WARRIOR:Arms", "PALADIN:Retribution", "SHAMAN:Enhancement" } },
+	{ r = { 1250799 }, note = "+18 strength & agility (physical)", best = { "DRUID:Feral", "SHAMAN:Enhancement", "WARRIOR", "ROGUE" } },
+	{ r = { 1250777 }, note = "+25 agility & intellect (hunters)", best = { "HUNTER", "SHAMAN:Enhancement" } },
+	{ r = { 1250786 }, note = "+25 intellect, +2% crit (casters)", best = { "MAGE", "WARLOCK:Destruction", "SHAMAN:Elemental", "DRUID:Balance" } },
+	{ r = { 1250792 }, note = "+40 nature damage (druids, shamans)", best = { "DRUID:Balance", "SHAMAN:Elemental" } },
+	{ r = { 1250782 }, note = "+40 healing (healers)", best = { "HEAL" } },
+	{ r = { 1250790 }, note = "+20 mana every 5 sec (healers)", best = { "HEAL" } },
+	{ r = { 1250787, 1250797 }, note = "+25 spirit, +2% crit (healers)", best = { "PRIEST:Holy", "PALADIN:Holy", "DRUID:Restoration" } },
 }
--- Forever's 30 sec potions: +80 attack power, +47 spell damage, +88 healing.
+-- Forever's 30 sec potions: Frenzy +80 attack power, Spellblasting +47 spell damage,
+-- Mender's +88 healing.
 local BURST = {
-	{ r = { 1251740, 1251734, 1251747 }, note = "30 sec burst" },
+	{ r = { 1251740 }, note = "30 sec burst", best = { "PHYS" } },
+	{ r = { 1251734 }, note = "30 sec burst", best = { "SPELL" } },
+	{ r = { 1251747 }, note = "30 sec burst", best = { "HEAL" } },
 }
 -- Forever's staff imbue scrolls (1 hour, staff only; effects from the client's spell data).
 -- Spellbreak's spell is still encrypted in the game files.
 local STAFF_IMBUES = {
-	{ items = { 277502 }, note = "staff, 1 hour: +1% spell crit (casters)" },
-	{ items = { 277494 }, note = "staff, 1 hour: +0.5% spell hit (casters)" },
-	{ items = { 277500 }, note = "staff, 1 hour: +20 fire damage (fire mages, warlocks)" },
-	{ items = { 277501 }, note = "staff, 1 hour: +20 frost damage (frost mages)" },
-	{ items = { 277503 }, note = "staff, 1 hour: effect still encrypted in the game files" },
+	{ items = { 277502 }, note = "staff, 1 hour: +1% spell crit (casters)", best = { "MAGE", "WARLOCK:Destruction", "PRIEST:Holy", "DRUID:Balance" } },
+	{ items = { 277494 }, note = "staff, 1 hour: +0.5% spell hit (casters)", best = { "SPELL" } },
+	{ items = { 277500 }, note = "staff, 1 hour: +20 fire damage (fire mages, warlocks)", best = { "MAGE:Fire", "WARLOCK:Destruction" } },
+	{ items = { 277501 }, note = "staff, 1 hour: +20 frost damage (frost mages)", best = { "MAGE:Frost" } },
+	{ items = { 277503 }, note = "staff, 1 hour: effect still encrypted in the game files", best = { "SPELL" } },
 }
 -- Buff food: one Well Fed buff at a time. Effects as changed by Forever (client spell data).
 local FOOD = {
-	{ r = { 1225762, 1225763 }, note = "feast for the raid: +20 AP, +23 spell damage, +44 healing, +10 stamina" },
-	{ r = { 25659 }, note = "well fed: +25 stamina" },
-	{ r = { 1250145, 1250158 }, note = "well fed: +20 stamina" },
-	{ r = { 1250147, 1250148 }, note = "well fed: +20 strength" },
-	{ r = { 1250146, 1250149 }, note = "well fed: +20 agility" },
-	{ r = { 1250143, 1250144, 1250152 }, note = "well fed: +20 intellect" },
-	{ r = { 18243 }, note = "well fed: +22 spell damage" },
-	{ r = { 18240 }, note = "well fed: +1% crit" },
+	{ r = { 1225762, 1225763 }, note = "feast for the raid: +20 AP, +23 spell damage, +44 healing, +10 stamina", best = { "ALL" } },
+	{ r = { 25659 }, note = "well fed: +25 stamina", best = { "TANK" } },
+	{ r = { 1250145, 1250158 }, note = "well fed: +20 stamina", best = { "TANK" } },
+	{ r = { 1250147, 1250148 }, note = "well fed: +20 strength", best = { "WARRIOR", "PALADIN:Retribution", "SHAMAN:Enhancement", "DRUID:Feral" } },
+	{ r = { 1250146, 1250149 }, note = "well fed: +20 agility", best = { "ROGUE", "HUNTER", "DRUID:Feral", "WARRIOR:Fury" } },
+	{ r = { 1250143, 1250144, 1250152 }, note = "well fed: +20 intellect", best = { "HEAL", "MAGE", "WARLOCK" } },
+	{ r = { 18243 }, note = "well fed: +22 spell damage", best = { "SPELL" } },
+	{ r = { 18240 }, note = "well fed: +1% crit", best = { "PHYS" } },
 }
 local CLEANSE = {
-	{ r = { 11452 }, note = "removes a curse, disease, poison or magic effect every 5 sec" },
-	{ r = { 17572 }, note = "removes a curse, a disease and a poison" },
-	{ r = { 23787 }, note = "removes poisons (First Aid)" },
+	{ r = { 11452 }, note = "removes a curse, disease, poison or magic effect every 5 sec", best = { "ALL" } },
+	{ r = { 17572 }, note = "removes a curse, a disease and a poison", best = { "ALL" } },
+	{ r = { 23787 }, note = "removes poisons (First Aid)", best = { "ALL" } },
 }
 local ROYAL_SEAL = { 18465, 18466, 18467, 18468, 18469, 18470, 18471, 18472, 18473 } -- one per class
 local function Join(...)
@@ -142,30 +146,32 @@ Prep.RAIDS = {
 			{ "Umbrinoth", "Demon (pit lord)", "In the game files as a 9th encounter, but not in the achievement: maybe hidden. Marks of the Legion on 2 players: Mark of Doom kills them and those nearby after 10 sec, and dispelling it deals 600 shadow nearby (spread out first); Mark of Chaos leaves Legion Flames, then an Infernal. Nether Tears spawn Fel Imps; Felguards and Felhunters too. Infernal Slash: 270 fire split in a cone. Rain of Chaos, Cave In (2 sec stun)." },
 		},
 		consumables = Join({
-			{ r = { 17575 }, note = "frost: Chillhowl" },
-			{ r = { 17578 }, note = "shadow: Sonya, Ravus & Darlissa, Mark of Doom" },
-			{ r = { 17577 }, note = "arcane: Del'lynar, Amethrax" },
-			{ r = { 17576 }, note = "nature: Khalith's Ruinous Blight, Tangleclaw" },
-			{ r = { 17574 }, note = "fire: Umbrinoth, Tangleclaw's Flame Nova" },
-			{ items = { 13180 }, note = "AoE damage to undead" },
-			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (Chillhowl, Khalith)" },
-			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Well of Sorrow?)" },
+			{ r = { 17575 }, note = "frost: Chillhowl", best = { "ALL" } },
+			{ r = { 17578 }, note = "shadow: Sonya, Ravus & Darlissa, Mark of Doom", best = { "ALL" } },
+			{ r = { 17577 }, note = "arcane: Del'lynar, Amethrax", best = { "ALL" } },
+			{ r = { 17576 }, note = "nature: Khalith's Ruinous Blight, Tangleclaw", best = { "ALL" } },
+			{ r = { 17574 }, note = "fire: Umbrinoth, Tangleclaw's Flame Nova", best = { "ALL" } },
+			{ items = { 13180 }, note = "AoE damage to undead", best = { "ALL" } },
+			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (Chillhowl, Khalith)", best = { "PHYS" } },
+			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Well of Sorrow?)", best = { "SPELL" } },
 		}, CLEANSE, {
-			{ r = { 6624 }, note = "stun & root immunity (webs, traps, Paralyzing Venom)" },
+			{ r = { 6624 }, note = "stun & root immunity (webs, traps, Paralyzing Venom)", best = { "TANK", "MELEE" } },
 		}, HEAL_MANA, BURST, STAFF_IMBUES, NATURAL_FLASKS, FLASKS, ELIXIRS),
 		food = FOOD,
 		equipment = {
-			{ items = { 277136 }, note = "opens Vord'anaar Prison inside (datamined)" },
-			{ items = { 13209 }, note = "AP vs undead" },
-			{ items = { 19812 }, note = "spell damage vs undead" },
-			{ items = { 13246 }, note = "AP proc vs undead" },
-			{ items = { 275347 }, note = "stuns undead" },
-			{ items = ROYAL_SEAL, variants = true, note = "humanoids / Cavernous / Haunted (by class)" },
-			{ items = { 279910 }, note = "beast bosses" },
-			{ items = { 280071 }, note = "bonus agility near elementals" },
-			{ items = { 13966, 274386 }, note = "Stronghold" },
-			{ items = { 272440, 19287 }, note = "Stronghold" },
-			{ items = { 11302, 20512 }, note = "Haunted" },
+			{ items = { 277136 }, note = "opens Vord'anaar Prison inside (datamined)", best = { "ALL" } },
+			{ items = { 13209 }, note = "AP vs undead", best = { "PHYS" } },
+			{ items = { 19812 }, note = "spell damage vs undead", best = { "SPELL" } },
+			{ items = { 13246 }, note = "AP proc vs undead", best = { "WARRIOR:Fury", "WARRIOR:Arms", "ROGUE:Combat", "PALADIN:Retribution" } },
+			{ items = { 275347 }, note = "stuns undead", best = { "ALL" } },
+			{ items = ROYAL_SEAL, variants = true, note = "humanoids / Cavernous / Haunted (by class)", best = { "ALL" } },
+			{ items = { 279910 }, note = "beast bosses", best = { "HUNTER", "WARRIOR:Arms", "WARRIOR:Fury" } },
+			{ items = { 280071 }, note = "bonus agility near elementals", best = { "ROGUE", "HUNTER", "DRUID:Feral" } },
+			{ items = { 13966, 274386 }, note = "Stronghold", best = { "TANK" } },
+			{ items = { 272440 }, note = "Stronghold", best = { "WARRIOR:Protection", "PALADIN:Protection" } },
+			{ items = { 19287 }, note = "Stronghold", best = { "MELEE" } },
+			{ items = { 11302 }, note = "Haunted", best = { "TANK" } },
+			{ items = { 20512 }, note = "Haunted", best = { "HEAL", "SPELL" } },
 		},
 	},
 	{
@@ -204,27 +210,28 @@ Prep.RAIDS = {
 			{ "The Wild King", "Beast? (wild god)", "Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Royal Defiance (Nordrassil: +20% damage, +10% haste), Assimilation (pools that drain your health into him), Convoke the Spirits (exploding spirit every 8 sec), Dreadful Screech (fear, 10 sec), Dire Laceration (50% less healing taken, 30 sec), Savage Slam (4 sec stun, 15 yards), Wild Form (15 sec cast: raven, spider and thunder lizard forms)." },
 		},
 		consumables = Join({
-			{ r = { 17577 }, note = "Anara Chillwind: Starfall (arcane)" },
-			{ r = { 17578 }, note = "shadow: Gharalis' Rotting Spit, Kathris, Anara's Umbral Mark" },
-			{ r = { 17576 }, note = "nature: Council of Thorns, Wild King's pools" },
-			{ r = { 17575 }, note = "Freezing Arrow traps (frost)" },
-			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (Wild King?)" },
-			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Elder Minderel?)" },
+			{ r = { 17577 }, note = "Anara Chillwind: Starfall (arcane)", best = { "ALL" } },
+			{ r = { 17578 }, note = "shadow: Gharalis' Rotting Spit, Kathris, Anara's Umbral Mark", best = { "ALL" } },
+			{ r = { 17576 }, note = "nature: Council of Thorns, Wild King's pools", best = { "ALL" } },
+			{ r = { 17575 }, note = "Freezing Arrow traps (frost)", best = { "ALL" } },
+			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (Wild King?)", best = { "PHYS" } },
+			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Elder Minderel?)", best = { "SPELL" } },
 		}, Rows(CLEANSE, { [17572] = "poison & disease (Council of Thorns, Ancient of Decay?)" }), {
-			{ r = { 6624 }, note = "stuns & roots: Savage Slam, Fractured Soul, Bloom" },
+			{ r = { 6624 }, note = "stuns & roots: Savage Slam, Fractured Soul, Bloom", best = { "TANK", "MELEE" } },
 		}, HEAL_MANA, BURST, STAFF_IMBUES, NATURAL_FLASKS, FLASKS,
 		Rows(ELIXIRS, { [26277] = "+40 fire damage: Elder Minderel takes 25% more while frozen" })),
 		food = FOOD,
 		equipment = {
-			{ items = { 19120, 270275 }, note = "AP tripled in Forest" },
-			{ items = { 270225, 270276 }, note = "Forest" },
-			{ items = { 270226 }, note = "Forest" },
-			{ items = { 272060, 272062, 271904, 271906 }, note = "Forest" },
-			{ items = { 11819 }, note = "mana, doubled in Mountainous" },
-			{ items = { 13209, 19812 }, note = "undead" },
-			{ items = { 13246 }, note = "undead" },
-			{ items = { 280071 }, note = "elementals" },
-			{ items = { 22268 }, note = "Nythus? (dragonkin)" },
+			{ items = { 19120, 270275 }, note = "AP tripled in Forest", best = { "PHYS" } },
+			{ items = { 270225, 270276 }, note = "Forest", best = { "SPELL", "HEAL" } },
+			{ items = { 270226 }, note = "Forest", best = { "ALL" } },
+			{ items = { 272060, 272062, 271904, 271906 }, note = "Forest", best = { "TANK", "ALL" } },
+			{ items = { 11819 }, note = "mana, doubled in Mountainous", best = { "HEAL", "SPELL" } },
+			{ items = { 13209 }, note = "undead", best = { "PHYS" } },
+			{ items = { 19812 }, note = "undead", best = { "SPELL" } },
+			{ items = { 13246 }, note = "undead", best = { "WARRIOR:Fury", "WARRIOR:Arms", "ROGUE:Combat", "PALADIN:Retribution" } },
+			{ items = { 280071 }, note = "elementals", best = { "ROGUE", "HUNTER", "DRUID:Feral" } },
+			{ items = { 22268 }, note = "Nythus? (dragonkin)", best = { "SPELL", "HEAL" } },
 		},
 	},
 	{
@@ -245,13 +252,13 @@ Prep.RAIDS = {
 			{ "Onyxia", "Dragonkin", "Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions. Datamined: Summon Lair Guard, probably the Onyxian Lair Guards (Blast Nova and Ignite Weapon: fire damage around them)." },
 		},
 		consumables = Join({
-			{ r = { 17574 }, note = "breaths & fireballs" },
-			{ items = { 12455 }, note = "+15 fire resistance" },
-			{ r = { 17570 }, note = "tanks" },
+			{ r = { 17574 }, note = "breaths & fireballs", best = { "ALL" } },
+			{ items = { 12455 }, note = "+15 fire resistance", best = { "ALL" } },
+			{ r = { 17570 }, note = "tanks", best = { "TANK" } },
 		}, HEAL_MANA, BURST, STAFF_IMBUES, FLASKS, ELIXIRS),
 		food = FOOD,
 		equipment = {
-			{ items = { 16309 }, note = "required to enter (in bags)" },
+			{ items = { 16309 }, note = "required to enter (in bags)", best = { "ALL" } },
 		},
 	},
 }
@@ -263,14 +270,176 @@ local function Split(list)
 		if e.variants or #(e.r or {}) + #(e.items or {}) <= 1 then
 			out[#out + 1] = e
 		else
-			for _, id in ipairs(e.r or {}) do out[#out + 1] = { r = { id }, note = e.note } end
-			for _, id in ipairs(e.items or {}) do out[#out + 1] = { items = { id }, note = e.note } end
+			for _, id in ipairs(e.r or {}) do out[#out + 1] = { r = { id }, note = e.note, best = e.best } end
+			for _, id in ipairs(e.items or {}) do out[#out + 1] = { items = { id }, note = e.note, best = e.best } end
 		end
 	end
 	return out
 end
 for _, raid in ipairs(Prep.RAIDS) do
 	raid.consumables, raid.equipment, raid.food = Split(raid.consumables), Split(raid.equipment), Split(raid.food or {})
+end
+
+---------------------------------------------------------------------------
+-- Who profits most from an entry (`best`): "ALL", a class ("MAGE"), a spec ("MAGE:Fire") or
+-- a role: TANK, HEAL, PHYS (melee and hunters), MELEE, SPELL (damage casters). Specs are the
+-- talent trees; spec names are translated here, class names come from the game.
+---------------------------------------------------------------------------
+local SPEC_NAME = {
+	["Arms"] = L["Arms"], ["Fury"] = L["Fury"], ["Protection"] = L["Protection"], ["Holy"] = L["Holy"],
+	["Retribution"] = L["Retribution"], ["Beast Mastery"] = L["Beast Mastery"], ["Marksmanship"] = L["Marksmanship"],
+	["Survival"] = L["Survival"], ["Assassination"] = L["Assassination"], ["Combat"] = L["Combat"],
+	["Subtlety"] = L["Subtlety"], ["Discipline"] = L["Discipline"], ["Shadow"] = L["Shadow"],
+	["Elemental"] = L["Elemental"], ["Enhancement"] = L["Enhancement"], ["Restoration"] = L["Restoration"],
+	["Arcane"] = L["Arcane"], ["Fire"] = L["Fire"], ["Frost"] = L["Frost"], ["Affliction"] = L["Affliction"],
+	["Demonology"] = L["Demonology"], ["Destruction"] = L["Destruction"], ["Balance"] = L["Balance"], ["Feral"] = L["Feral"],
+}
+-- { class, { spec = roles } } in the game's class order. Feral druids both tank and deal damage.
+Prep.CLASSES = {
+	{ "WARRIOR", { "Arms", "Fury", "Protection" } },
+	{ "PALADIN", { "Holy", "Protection", "Retribution" } },
+	{ "HUNTER", { "Beast Mastery", "Marksmanship", "Survival" } },
+	{ "ROGUE", { "Assassination", "Combat", "Subtlety" } },
+	{ "PRIEST", { "Discipline", "Holy", "Shadow" } },
+	{ "SHAMAN", { "Elemental", "Enhancement", "Restoration" } },
+	{ "MAGE", { "Arcane", "Fire", "Frost" } },
+	{ "WARLOCK", { "Affliction", "Demonology", "Destruction" } },
+	{ "DRUID", { "Balance", "Feral", "Restoration" } },
+}
+local ROLE_SPECS = {
+	TANK = { "WARRIOR:Protection", "PALADIN:Protection", "DRUID:Feral" },
+	HEAL = { "PRIEST:Holy", "PRIEST:Discipline", "PALADIN:Holy", "SHAMAN:Restoration", "DRUID:Restoration" },
+	MELEE = { "WARRIOR:Fury", "WARRIOR:Arms", "ROGUE", "PALADIN:Retribution", "SHAMAN:Enhancement", "DRUID:Feral" },
+	PHYS = { "WARRIOR:Fury", "WARRIOR:Arms", "ROGUE", "HUNTER", "PALADIN:Retribution", "SHAMAN:Enhancement", "DRUID:Feral" },
+	SPELL = { "MAGE", "WARLOCK", "PRIEST:Shadow", "SHAMAN:Elemental", "DRUID:Balance" },
+}
+-- The roles the filter offers.
+Prep.ROLES = {
+	{ "TANK", L["Tanks"] }, { "HEAL", L["Healers"] }, { "PHYS", L["Physical damage"] }, { "SPELL", L["Spell damage"] },
+}
+local SPECS_OF = {}
+for _, c in ipairs(Prep.CLASSES) do SPECS_OF[c[1]] = c[2] end
+-- ROLE_OF["MAGE:Fire"] = { SPELL = true }
+local ROLE_OF = {}
+for role, list in pairs(ROLE_SPECS) do
+	for _, token in ipairs(list) do
+		local class, spec = token:match("^(%u+):?(.*)$")
+		for _, sp in ipairs(spec ~= "" and { spec } or SPECS_OF[class]) do
+			local key = class .. ":" .. sp
+			ROLE_OF[key] = ROLE_OF[key] or {}
+			ROLE_OF[key][role] = true
+		end
+	end
+end
+
+-- An entry's `best` as { all = true } or { { class, { spec, ... } or nil (every spec) }, ... },
+-- in the order given (who profits most first).
+local function BestBy(e)
+	if e.bestBy then return e.bestBy end
+	local out, byClass = {}, {}
+	local function Add(token)
+		if token == "ALL" then out.all = true return end
+		if ROLE_SPECS[token] then for _, t in ipairs(ROLE_SPECS[token]) do Add(t) end return end
+		local class, spec = token:match("^(%u+):?(.*)$")
+		if not (class and SPECS_OF[class]) then return end
+		local c = byClass[class]
+		if not c then c = { class, {} }; byClass[class] = c; out[#out + 1] = c end
+		if c.every then return end
+		if spec == "" then c.every = true; c[2] = nil return end
+		for _, sp in ipairs(c[2]) do if sp == spec then return end end
+		table.insert(c[2], spec)
+	end
+	for _, token in ipairs(e.best or {}) do Add(token) end
+	for _, c in ipairs(out) do
+		if c[2] and #c[2] == #SPECS_OF[c[1]] then c[2] = nil; c.every = true end
+	end
+	e.bestBy = out
+	return out
+end
+Prep.BestBy = BestBy -- tests
+
+-- The filter: nil (everyone), "ROLE:TANK", "CLASS:MAGE" or "SPEC:MAGE:Fire". Entries
+-- good for everyone, and those without a `best`, always show.
+local function Matches(e, filter)
+	if not filter or not e.best then return true end
+	local by = BestBy(e)
+	if by.all then return true end
+	local kind, a, b = filter:match("^(%u+):([^:]+):?(.*)$")
+	for _, c in ipairs(by) do
+		local specs = c[2] or SPECS_OF[c[1]]
+		if kind == "CLASS" and c[1] == a then return true end
+		if kind == "SPEC" and c[1] == a then
+			for _, sp in ipairs(specs) do if sp == b then return true end end
+		end
+		if kind == "ROLE" then
+			for _, sp in ipairs(specs) do
+				local roles = ROLE_OF[c[1] .. ":" .. sp]
+				if roles and roles[a] then return true end
+			end
+		end
+	end
+	return false
+end
+Prep.Matches = Matches -- tests
+
+local function ClassName(class)
+	return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class]) or class
+end
+local function ClassColored(class, text)
+	local color = C_ClassColor and C_ClassColor.GetClassColor(class)
+	return color and color:WrapTextInColorCode(text) or text
+end
+local function ClassIcon(class, size)
+	local c = CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
+	if type(c) ~= "table" then return nil end
+	local l, r, t, btm = tonumber(c[1]), tonumber(c[2]), tonumber(c[3]), tonumber(c[4])
+	if not (l and r and t and btm) then return nil end
+	return ("|TInterface\\TargetingFrame\\UI-Classes-Circles:%d:%d:0:0:256:256:%d:%d:%d:%d|t"):format(size, size,
+		math.floor(l * 256 + 0.5), math.floor(r * 256 + 0.5), math.floor(t * 256 + 0.5), math.floor(btm * 256 + 0.5))
+end
+local function SpecList(specs)
+	local t = {}
+	for i, sp in ipairs(specs) do t[i] = SPEC_NAME[sp] or sp end
+	return table.concat(t, ", ")
+end
+
+-- "Mage (Fire, Frost), Warlock", class-coloured; "Everyone" for an entry good for all.
+local function BestText(e)
+	local by = BestBy(e)
+	if by.all and not by[1] then return L["Everyone"] end
+	local parts = {}
+	for _, c in ipairs(by) do
+		parts[#parts + 1] = ClassColored(c[1], ClassName(c[1])) .. (c[2] and (" (" .. SpecList(c[2]) .. ")") or "")
+	end
+	if by.all then parts[#parts + 1] = L["Everyone"] end
+	return table.concat(parts, ", ")
+end
+
+-- The list column: up to 4 class icons ("+n" past that), or "All".
+local BEST_ICONS = 4
+local function BestIcons(e)
+	local by = BestBy(e)
+	if not by[1] then return by.all and GRAY_FONT_COLOR:WrapTextInColorCode(L["All"]) or "" end
+	local out, shown = {}, #by > BEST_ICONS and BEST_ICONS - 1 or #by
+	for i = 1, shown do
+		local c = by[i][1]
+		out[#out + 1] = ClassIcon(c, 12) or ClassColored(c, ClassName(c):sub(1, 2))
+	end
+	if #by > shown then out[#out + 1] = GRAY_FONT_COLOR:WrapTextInColorCode("+" .. (#by - shown)) end
+	return table.concat(out)
+end
+
+local function FilterLabel(filter)
+	if not filter then return L["Everyone"] end
+	local kind, a, b = filter:match("^(%u+):([^:]+):?(.*)$")
+	if kind == "ROLE" then
+		for _, r in ipairs(Prep.ROLES) do if r[1] == a then return r[2] end end
+	elseif kind == "CLASS" then
+		return ClassColored(a, ClassName(a))
+	elseif kind == "SPEC" then
+		return ClassColored(a, ClassName(a)) .. ": " .. (SPEC_NAME[b] or b)
+	end
+	return L["Everyone"]
 end
 
 -- Items worth tracking, and each entry's full item list (own items + crafted items).
@@ -392,8 +561,9 @@ end
 -- Page
 ---------------------------------------------------------------------------
 local COLS = {
-	{ key = "name", label = "Name", width = 218 },
-	{ key = "note", label = L["Why"], width = 126 },
+	{ key = "name", label = "Name", width = 190 },
+	{ key = "note", label = L["Why"], width = 98 },
+	{ key = "best", label = L["For"], width = 66 },
 	{ key = "have", label = L["Have"], width = 48, justify = "CENTER" },
 	{ key = "craft", label = L["Craft"], width = 48, justify = "CENTER" },
 }
@@ -507,11 +677,37 @@ function Prep:Build(page)
 		for _, raid in ipairs(Prep.RAIDS) do root:CreateRadio(("%s (%d)"):format(RaidName(raid), raid.size), Is, Set, raid) end
 	end)
 
+	-- Filter by role, class or spec (kept between sessions).
+	self.filter = ns.db and ns.db.prepFilter
+	local fd = W.Dropdown(page, 150)
+	fd:SetPoint("LEFT", dd, "RIGHT", 6, 0)
+	if fd.SetSelectionTranslator then fd:SetSelectionTranslator(function() return FilterLabel(self.filter) end) end
+	fd:SetupMenu(function(_, root)
+		local function Is(v) return self.filter == (v or nil) end
+		local function Set(v)
+			self.filter = v or nil
+			if ns.db then ns.db.prepFilter = self.filter end
+			self.selected = nil
+			self:Refresh()
+		end
+		root:CreateRadio(L["Everyone"], Is, Set, false)
+		root:CreateTitle(L["Role"])
+		for _, r in ipairs(Prep.ROLES) do root:CreateRadio(r[2], Is, Set, "ROLE:" .. r[1]) end
+		root:CreateTitle(L["Class"])
+		for _, c in ipairs(Prep.CLASSES) do
+			local icon = ClassIcon(c[1], 14)
+			local sub = root:CreateButton((icon and (icon .. " ") or "") .. ClassColored(c[1], ClassName(c[1])))
+			sub:CreateRadio(L["All specs"], Is, Set, "CLASS:" .. c[1])
+			for _, sp in ipairs(c[2]) do sub:CreateRadio(SPEC_NAME[sp] or sp, Is, Set, "SPEC:" .. c[1] .. ":" .. sp) end
+		end
+	end)
+	self.filterDropdown = fd
+
 	self.online = W.Checkbox(page, L["Count online members only"], function(cb)
 		self.onlineOnly = cb:GetChecked()
 		self:Refresh()
 	end)
-	self.online:SetPoint("LEFT", dd, "RIGHT", 10, 0)
+	self.online:SetPoint("LEFT", fd, "RIGHT", 10, 0)
 
 	local list = W.ColumnList(page, COLS, nil, 20, function(row, data) self:InitRow(row, data) end)
 	self.box = list.box
@@ -529,8 +725,11 @@ function Prep:Build(page)
 	d.head:SetScript("OnLeave", GameTooltip_Hide)
 	d.head:SetScript("OnMouseUp", function()
 		local e = self.selected
-		if e then ns.LinkClick(EntryItems(e)[1], e.r and e.r[1]) end
+		if e and not e.boss then ns.LinkClick(EntryItems(e)[1], e.r and e.r[1]) end
 	end)
+	-- Measures text for wrapping the boss abilities into the detail rows.
+	d.measure = d:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+	d.measure:Hide()
 	d.icon = d.head:CreateTexture(nil, "ARTWORK")
 	d.icon:SetSize(36, 36)
 	d.icon:SetPoint("TOPLEFT")
@@ -586,6 +785,7 @@ local function ItemTooltip(owner, e)
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
 	GameTooltip:SetItemByID(id)
 	if e.note then GameTooltip:AddLine(L[e.note], 0.4, 1, 0.8, true) end
+	if e.best then GameTooltip:AddLine(L["Best for"] .. ": " .. BestText(e), 1, 1, 1, true) end
 	local sources = e.items and SourceRows(e) or {}
 	if sources[1] then
 		GameTooltip:AddLine(" ")
@@ -612,24 +812,25 @@ function Prep:InitRow(row, data)
 		row:SetScript("OnEnter", nil)
 		f.name:SetText(NORMAL_FONT_COLOR:WrapTextInColorCode(data.header))
 		f.note:SetText("")
+		f.best:SetText("")
 		f.have:SetText("")
 		f.craft:SetText("")
 		return
 	end
 	row.Stripe:SetShown(data.idx % 2 == 0)
 	if data.boss then
-		row.Selected:Hide()
-		row:SetScript("OnClick", nil)
+		-- A click shows the boss's abilities in the side panel; another click goes back.
 		local b = data.boss
-		row:SetScript("OnEnter", b[3] and function(r)
-			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
-			GameTooltip:SetText(b[1], 1, 1, 1)
-			GameTooltip:AddLine(L[b[2]], 0.4, 1, 0.8)
-			GameTooltip:AddLine(L[b[3]], 1, 0.82, 0, true)
-			GameTooltip:Show()
-		end or nil)
-		f.name:SetText(data.boss[1] .. (data.boss[3] and GRAY_FONT_COLOR:WrapTextInColorCode(" (?)") or ""))
-		f.note:SetText(GREEN_FONT_COLOR:WrapTextInColorCode(L[data.boss[2]]))
+		row.Selected:SetShown(self.selected and self.selected.boss == b)
+		row:SetScript("OnEnter", nil)
+		row:SetScript("OnClick", function()
+			local same = self.selected and self.selected.boss == b
+			self.selected = not same and { boss = b } or nil
+			self:Refresh()
+		end)
+		f.name:SetText("|TInterface\\TargetingFrame\\UI-TargetingFrame-Skull:14:14|t " .. b[1])
+		f.note:SetText(GREEN_FONT_COLOR:WrapTextInColorCode(L[b[2]]))
+		f.best:SetText("")
 		f.have:SetText("")
 		f.craft:SetText("")
 		return
@@ -637,6 +838,7 @@ function Prep:InitRow(row, data)
 	local e = data.e
 	f.name:SetText(("|T%s:14:14|t %s"):format(EntryIcon(e), EntryName(e)))
 	f.note:SetText(e.note and GREEN_FONT_COLOR:WrapTextInColorCode(L[e.note]) or "")
+	f.best:SetText(e.best and BestIcons(e) or "")
 	f.have:SetText(data.owners > 0 and data.owners or GRAY_FONT_COLOR:WrapTextInColorCode("0"))
 	if not e.r then
 		f.craft:SetText(GRAY_FONT_COLOR:WrapTextInColorCode("-"))
@@ -751,9 +953,12 @@ function Prep:Refresh()
 	for _, b in ipairs(raid.bosses) do rows[#rows + 1] = { boss = b } end
 	for _, section in ipairs({ { L["Useful consumables"], raid.consumables }, { L["Buff food"], raid.food },
 		{ L["Useful equipment"], raid.equipment } }) do
-		if section[2][1] then rows[#rows + 1] = { header = section[1] } end
+		local header
 		for _, e in ipairs(section[2]) do
-			rows[#rows + 1] = { e = e, owners = #Owners(e, owned), crafters = #Crafters(e, index, self.onlineOnly) }
+			if Matches(e, self.filter) then
+				if not header then header = true; rows[#rows + 1] = { header = section[1] } end
+				rows[#rows + 1] = { e = e, owners = #Owners(e, owned), crafters = #Crafters(e, index, self.onlineOnly) }
+			end
 		end
 	end
 	if raid.quests and raid.quests[1] then
@@ -768,9 +973,67 @@ function Prep:Refresh()
 	self:RefreshDetail()
 end
 
+-- A boss's abilities, one paragraph per sentence: split at ". " outside parentheses when the
+-- next word starts with a capital (Latin or Cyrillic), and after "。". Abbreviations like
+-- "Sek." inside a sentence mostly stay joined; a missed split only makes a longer paragraph.
+local function Sentences(text)
+	local out, depth, start, i = {}, 0, 1, 1
+	local n = #text
+	while i <= n do
+		local ch = text:sub(i, i)
+		if ch == "(" or ch == "\239" and text:sub(i, i + 2) == "（" then depth = depth + 1
+		elseif ch == ")" or ch == "\239" and text:sub(i, i + 2) == "）" then depth = math.max(0, depth - 1) end
+		local cut
+		if depth == 0 and text:sub(i, i + 1) == ". " then
+			local nx, nx2 = text:byte(i + 2), text:byte(i + 3)
+			if nx and ((nx >= 65 and nx <= 90) or (nx == 208 and nx2 and (nx2 == 129 or (nx2 >= 144 and nx2 <= 175)))) then
+				cut = i -- keep the period, drop the space
+				out[#out + 1] = text:sub(start, cut)
+				start, i = i + 2, i + 2
+			end
+		elseif depth == 0 and text:sub(i, i + 2) == "。" and i + 2 < n then
+			out[#out + 1] = text:sub(start, i + 2)
+			start, i = i + 3, i + 3
+			cut = true
+		end
+		if not cut then i = i + 1 end
+	end
+	local rest = text:sub(start):gsub("^%s+", ""):gsub("%s+$", "")
+	if rest ~= "" then out[#out + 1] = rest end
+	return out
+end
+Prep.Sentences = Sentences -- tests
+
+-- Word-wraps text to `width` pixels as measured by `fs`; words wider than a line (Chinese
+-- has few spaces) are broken between characters. Without a measurable font string (tests),
+-- about 5 px per byte.
+local function Wrap(fs, text, width)
+	local function Width(t)
+		fs:SetText(t)
+		local w = tonumber(fs:GetStringWidth())
+		return w or #t * 5
+	end
+	local lines, line = {}, ""
+	local function Push(word)
+		local try = line == "" and word or (line .. " " .. word)
+		if Width(try) <= width or line == "" and Width(word) <= width then line = try return end
+		if line ~= "" and Width(word) <= width then lines[#lines + 1] = line; line = word return end
+		-- Too wide for a line on its own: break between UTF-8 characters.
+		if line ~= "" then lines[#lines + 1] = line; line = "" end
+		for ch in word:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+			if line ~= "" and Width(line .. ch) > width then lines[#lines + 1] = line; line = ch else line = line .. ch end
+		end
+	end
+	for word in text:gmatch("%S+") do Push(word) end
+	if line ~= "" then lines[#lines + 1] = line end
+	return lines
+end
+Prep.Wrap = Wrap -- tests
+
 function Prep:RefreshDetail()
 	local d, raid, e = self.detail, self.raid, self.selected
 	local rows = {}
+	local boss = e and e.boss
 	local pic = not e and HasPicture(raid)
 	d.pic:SetShown(pic)
 	if pic then d.pic:SetText(raid.picture.cover and L["Picture"] or L["Map"]) end
@@ -810,7 +1073,27 @@ function Prep:RefreshDetail()
 		rows[#rows + 1] = { text = L["Click a consumable or item to see who"] }
 		rows[#rows + 1] = { text = L["has it and who can craft it."] }
 		rows[#rows + 1] = { text = L["Items also show where to get them."] }
-		rows[#rows + 1] = { text = L["Hover a boss marked (?) for its abilities."] }
+		rows[#rows + 1] = { text = L["Click a boss to see its abilities."] }
+		rows[#rows + 1] = { text = L["Filter by role, class or spec above."] }
+	elseif boss then
+		d.icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+		d.title:SetText(boss[1])
+		d.sub:SetText(L[boss[2]])
+		d.head:SetScript("OnEnter", nil)
+		rows[#rows + 1] = { header = L["Abilities"] }
+		if boss[3] then
+			local width = tonumber(d.box:GetWidth())
+			width = (width and width > 80) and (width - 30) or 250
+			for _, sentence in ipairs(Sentences(L[boss[3]])) do
+				for i, line in ipairs(Wrap(d.measure, sentence, width - 10)) do
+					rows[#rows + 1] = { text = (i == 1 and "|cffffd100•|r " or "    ") .. line }
+				end
+			end
+		else
+			rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Nothing known yet."]) }
+		end
+		rows[#rows + 1] = { header = "" }
+		rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Click the entry again to go back."]) }
 	elseif e.q or e.faction then
 		d.icon:SetTexture(EntryIcon(e))
 		d.title:SetText(EntryName(e))
@@ -854,6 +1137,16 @@ function Prep:RefreshDetail()
 		d.title:SetText(EntryName(e))
 		d.sub:SetText(e.note and L[e.note] or "")
 		d.head:SetScript("OnEnter", function(h) ItemTooltip(h, e) end)
+		if e.best then
+			rows[#rows + 1] = { header = L["Best for"] }
+			local by = BestBy(e)
+			for _, c in ipairs(by) do
+				local icon = ClassIcon(c[1], 14)
+				rows[#rows + 1] = { text = (icon and (icon .. " ") or "") .. ClassColored(c[1], ClassName(c[1]))
+					.. (c[2] and HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(": " .. SpecList(c[2])) or "") }
+			end
+			if by.all then rows[#rows + 1] = { text = L["Everyone"] } end
+		end
 		local owners = Owners(e, self.owned)
 		table.sort(owners, ByOnlineThenName)
 		rows[#rows + 1] = { header = (L["Have it (%d)"]):format(#owners) }

@@ -1,5 +1,12 @@
 # Starhall
 
+## 2.8.0
+
+- **Raid Prep, who gains the most:** every consumable, food and item now shows which classes and specs gain the most from it. A new "For" column shows class icons. The tooltip and the side panel list the classes, with specs where only some of a class benefit, e.g. Mage (Fire), Warlock (Destruction). Items that help the whole raid, such as protection potions, show "All".
+- **Raid Prep filter:** a new dropdown next to the raid picker filters the list by role (tanks, healers, physical damage, spell damage), by class or by spec. Items that help everyone always stay in the list. Your choice is remembered.
+- **Bosses open in the side panel:** click a boss to read its abilities in the side panel, one ability per line, instead of hovering for a long tooltip. Click it again to go back to the raid overview.
+- All new texts are translated.
+
 ## 2.7.7
 
 - **Raid Prep, staff imbue scrolls:** all three raids now list Forever's staff imbue scrolls, which last one hour on a staff: Imbue Precision (+1% spell crit), Imbue Accuracy (+0.5% spell hit), Imbue Greater Flame (+20 fire damage), Imbue Greater Frost (+20 frost damage) and Imbue Spellbreak. Spellbreak's effect is still encrypted in the game files. As with other consumables, Raid Prep shows who in the guild has them. The new texts are translated.
