@@ -756,6 +756,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		if ns.TTT then ns.TTT.Init() end
 		if ns.Ships then ns.Ships.Init() end
 		if ns.RPS then ns.RPS.Init() end
+		if ns.GameKit then ns.GameKit.Init() end -- after the games: brings back unfinished ones
 		if ns.Pages.Events then ns.Pages.Events.InitReminders() end
 		if ns.Keybind and not splash then ns.Keybind.CheckAtLogin() end -- one dialog per login
 		if IsInGuild() then C_GuildInfo.GuildRoster() else ns.access = "noguild" end

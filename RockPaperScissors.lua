@@ -49,6 +49,8 @@ end
 
 Kit.New(RPS, {
 	kind = "R",
+	name = L["Rock paper scissors"],
+	slash = "/starhall rps",
 	stats = "rpsStats",
 	frameName = "StarhallRockPaperScissors",
 	title = L["Rock paper scissors"],
@@ -60,6 +62,13 @@ Kit.New(RPS, {
 		g.round, g.me, g.them = 1, 0, 0
 		NewRound(g)
 	end,
+
+	Digest = function(g) return g.round .. ":" .. g.me .. ":" .. g.them end,
+
+	-- Picks made before the pause are dropped: the round is played again.
+	OnResume = function(g) NewRound(g) end,
+
+	Progress = function(g) return (L["You %d : %d %s"]):format(g.me, g.them, RPS.Short(g.opp)) end,
 
 	OnRecord = function(g, sub, r)
 		if g.state ~= "active" or r[4] ~= g.round then return end

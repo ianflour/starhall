@@ -343,6 +343,12 @@ local DEBT_COLS = {
 	{ key = "when", label = L["Date"], width = 70, justify = "CENTER" },
 	{ key = "paid", label = L["Status"], width = 74, justify = "CENTER" },
 }
+local MINI_COLS = {
+	{ key = "game", label = L["Game"], width = 116 },
+	{ key = "opp", label = L["Opponent"], width = 110 },
+	{ key = "state", label = L["Status"], width = 86 },
+	{ key = "progress", label = L["Progress"], width = 130 },
+}
 local BOARD_COLS = {
 	{ key = "rank", label = "#", width = 30, justify = "CENTER" },
 	{ key = "short", label = NAME or "Name", width = 160 },
@@ -379,6 +385,7 @@ function G:Build(page)
 		root:CreateRadio(L["Games"], Is, Set, "games")
 		root:CreateRadio(L["Who owes whom"], Is, Set, "debts")
 		root:CreateRadio(L["Leaderboard"], Is, Set, "board")
+		root:CreateRadio(G.MiniGamesLabel(), Is, Set, "minigames")
 	end)
 
 	self.mineOnly = W.Checkbox(page, L["Only mine"], function(cb)
@@ -397,6 +404,8 @@ function G:Build(page)
 		root:CreateButton(L["Tic-tac-toe"], function() ns.TTT.Toggle() end)
 		root:CreateButton(L["Battleships"], function() ns.Ships.Toggle() end)
 		root:CreateButton(L["Rock paper scissors"], function() ns.RPS.Toggle() end)
+		root:CreateDivider()
+		root:CreateButton(G.MiniGamesLabel(), function() self.selected = nil; self.view = "minigames"; self:Refresh() end)
 	end)
 
 	self.summary = W.Label(page, "", "GameFontHighlightSmall", "RIGHT")
@@ -406,6 +415,7 @@ function G:Build(page)
 	self.debtList = W.ColumnList(page, DEBT_COLS, nil, 20, function(row, data) self:InitDebtRow(row, data) end)
 	self.boardList = W.ColumnList(page, BOARD_COLS, function(key) W.ToggleSort(self.sort, key); self:Refresh() end,
 		20, function(row, data) self:InitBoardRow(row, data) end)
+	self.miniList = W.ColumnList(page, MINI_COLS, nil, 20, function(row, data) self:InitMiniRow(row, data) end)
 
 	self.hint = W.Label(page, L["The addon never moves gold: pay by trade or mail; the winner marks it paid."], "GameFontDisableSmall")
 	self.hint:SetPoint("BOTTOMLEFT", 10, 8)
@@ -415,6 +425,7 @@ function G:Build(page)
 	self:BuildForm(d)
 	self:BuildGame(d)
 	self:BuildDebt(d)
+	self:BuildMini(d)
 end
 
 -- "New game" form.
@@ -526,6 +537,100 @@ function G:BuildDebt(d)
 	v.paid = W.Button(v, L["Mark as paid"], 140)
 	v.paid:SetPoint("BOTTOMLEFT", 10, 10)
 	v.paid:SetScript("OnClick", function() G.MarkPaid(self.selected) end)
+end
+
+-- A selected unfinished mini-game.
+function G:BuildMini(d)
+	local v = CreateFrame("Frame", nil, d)
+	v:SetAllPoints()
+	d.mini = v
+	v.title = W.Label(v, "", "GameFontNormalLarge")
+	v.title:SetPoint("TOPLEFT", 14, -14)
+	v.sub = W.Label(v, "", "GameFontHighlightSmall")
+	v.sub:SetPoint("TOPLEFT", v.title, "BOTTOMLEFT", 0, -4)
+	v.status = W.Label(v, "", "GameFontHighlight")
+	v.status:SetPoint("TOPLEFT", v.sub, "BOTTOMLEFT", 0, -10)
+	v.status:SetPoint("RIGHT", -12, 0)
+	v.status:SetSpacing(3)
+	v.help = W.Label(v, L["Unfinished games are kept when you log out or reload, and a game against a guild member pauses when one of you goes offline. When you're both online again it continues by itself, or press Resume."], "GameFontDisableSmall")
+	v.help:SetPoint("BOTTOMLEFT", 14, 44)
+	v.help:SetPoint("RIGHT", -14, 0)
+	v.help:SetSpacing(2)
+	v.resume = W.Button(v, L["Resume"], 138)
+	v.resume:SetPoint("BOTTOMLEFT", 10, 10)
+	v.resume:SetScript("OnClick", function()
+		local e = G.MiniGame(self.selected)
+		if not e then return end
+		if e.g == e.M.game and e.g.state ~= "paused" then e.M.Show() else e.M.Resume(e.g.id) end
+		self:Refresh()
+	end)
+	v.giveUp = W.Button(v, L["Give up"], 138)
+	v.giveUp:SetPoint("LEFT", v.resume, "RIGHT", 6, 0)
+	v.giveUp:SetScript("OnClick", function()
+		local e = G.MiniGame(self.selected)
+		if e then e.M.Abandon(e.g.id) end
+		self:Refresh()
+	end)
+end
+
+-- Unfinished mini-games (Games.lua): the menu entry with their number.
+function G.MiniGamesLabel()
+	local n = ns.GameKit and #ns.GameKit.AllUnfinished() or 0
+	return n > 0 and (L["Unfinished mini-games (%d)"]):format(n) or L["Unfinished mini-games"]
+end
+
+local function MiniKey(e) return e.M.def.kind .. ":" .. e.g.id end
+
+function G.MiniGame(key)
+	if not (key and ns.GameKit) then return end
+	for _, e in ipairs(ns.GameKit.AllUnfinished()) do
+		if MiniKey(e) == key then return e end
+	end
+end
+
+local function MiniState(e)
+	local g = e.g
+	if g.state == "active" then return GREEN_FONT_COLOR:WrapTextInColorCode(L["Playing"]) end
+	if g.state == "resuming" then return L["Asking..."] end
+	if g.opp ~= ns.GameKit.COMPUTER and not ns.GameKit.Reachable(g.opp) then
+		return GRAY_FONT_COLOR:WrapTextInColorCode(L["Paused, offline"])
+	end
+	return NORMAL_FONT_COLOR:WrapTextInColorCode(L["Paused"])
+end
+
+local function MiniProgress(e)
+	local def = e.M.def
+	return def.Progress and def.Progress(e.g) or ""
+end
+
+function G:InitMiniRow(row, data)
+	if not row.fields then row.fields = W.RowColumns(row, MINI_COLS) end
+	local f, e = row.fields, data.e
+	local key = MiniKey(e)
+	f.game:SetText(e.M.def.name)
+	f.opp:SetText(e.g.opp == ns.GameKit.COMPUTER and L["Computer"] or ns.ColoredName(e.g.opp, true))
+	f.state:SetText(MiniState(e))
+	f.progress:SetText(MiniProgress(e))
+	row.Stripe:SetShown(data.idx % 2 == 0)
+	row.Selected:SetShown(self.selected == key)
+	row:SetScript("OnClick", function()
+		self.selected = self.selected ~= key and key or nil
+		self:Refresh()
+	end)
+end
+
+function G:ShowMini(e)
+	local v, g, M = self.detail.mini, e.g, e.M
+	v.title:SetText(M.def.name)
+	v.sub:SetText((L["Against %s"]):format(g.opp == ns.GameKit.COMPUTER and L["Computer"] or ns.ColoredName(g.opp, true))
+		.. (g.saved and ("   " .. date("%d %b %H:%M", g.saved)) or ""))
+	local lines = { M.StatusText(g) }
+	local progress = MiniProgress(e)
+	if progress ~= "" then lines[#lines + 1] = progress end
+	v.status:SetText(table.concat(lines, "\n"))
+	local open = g == M.game and g.state ~= "paused"
+	v.resume:SetText(open and L["Open"] or L["Resume"])
+	v.resume:SetEnabled(open or (g.state == "paused" and (g == M.game or M.Free())))
 end
 
 function G:InitGameRow(row, data)
@@ -656,14 +761,15 @@ function G:Refresh()
 	self.gameList:SetShown(self.view == "games")
 	self.debtList:SetShown(self.view == "debts")
 	self.boardList:SetShown(self.view == "board")
-	self.mineOnly:SetShown(self.view ~= "board")
+	self.miniList:SetShown(self.view == "minigames")
+	self.mineOnly:SetShown(self.view == "games" or self.view == "debts")
 
 	local list, by = G.Standings()
 	local mine = by[me]
 	self.summary:SetText(mine and (L["You owe %s, you are owed %s"]):format(Gold(mine.owes), Gold(mine.owed)) or "")
 
 	local d = self.detail
-	d.form:Hide(); d.game:Hide(); d.debt:Hide()
+	d.form:Hide(); d.game:Hide(); d.debt:Hide(); d.mini:Hide()
 
 	if self.view == "games" then
 		local rows = {}
@@ -691,6 +797,27 @@ function G:Refresh()
 			f.rules:SetText(RULES[self.newMode])
 			f.open:SetEnabled(not G.ActiveGameOf(me))
 		end
+	elseif self.view == "minigames" then
+		local rows = {}
+		for i, e in ipairs(ns.GameKit and ns.GameKit.AllUnfinished() or {}) do rows[i] = { idx = i, e = e } end
+		self.miniList.box:SetList(rows)
+		local e = G.MiniGame(self.selected)
+		if not e and rows[1] then
+			e = rows[1].e
+			self.selected = MiniKey(e)
+		end
+		d.mini:Show()
+		if e then
+			self:ShowMini(e)
+		else
+			self.selected = nil
+			local v = d.mini
+			v.title:SetText(L["Unfinished mini-games"])
+			v.sub:SetText("")
+			v.status:SetText(L["None right now. Start one from Mini-games."])
+		end
+		d.mini.resume:SetShown(e ~= nil)
+		d.mini.giveUp:SetShown(e ~= nil)
 	elseif self.view == "debts" then
 		local rows = {}
 		for key, debt in pairs(ns.g.debts) do

@@ -60,8 +60,8 @@ Polls.lua
 Trade.lua
 GambleRules.lua
 Gamble.lua
-TicTacToe.lua
 Games.lua
+TicTacToe.lua
 Battleships.lua
 RockPaperScissors.lua
 Demo.lua

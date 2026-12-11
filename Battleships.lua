@@ -210,6 +210,8 @@ end
 
 Kit.New(Ships, {
 	kind = "S",
+	name = L["Battleships"],
+	slash = "/starhall ships",
 	stats = "shipStats",
 	frameName = "StarhallBattleships",
 	title = L["Battleships"],
@@ -228,6 +230,33 @@ Kit.New(Ships, {
 		if g.opp == Kit.COMPUTER then g.cpu = Place(Random()) end
 	end,
 
+	-- Shots both sides have counted.
+	Digest = function(g) return g.n end,
+
+	-- A shot was in flight when the game paused: the shooter is one behind and fires it
+	-- again on resume; the side that already answered it answers again.
+	Close = function(g, digest)
+		local n = tonumber(digest)
+		return n ~= nil and math.abs(n - g.n) == 1
+	end,
+
+	OnResume = function(g)
+		if g.opp == Kit.COMPUTER then
+			if g.phase == "battle" then CpuTurn(g) end
+			return
+		end
+		if g.phase == "placing" and g.ready and g.salt then
+			Ships.Send("C", g.id, Commit(g, g.layout, g.salt)) -- ignored if they have it
+		end
+		local p = g.pending
+		if p then Ships.Send("F", g.id, p.n, p.cell) end
+	end,
+
+	Progress = function(g)
+		if g.phase ~= "battle" then return L["Placing fleets"] end
+		return (L["Sunk: %d of %d"]):format(#g.sunk, #SIZES) .. ", " .. (L["Ships left: %d of %d"]):format(g.board.left, #SIZES)
+	end,
+
 	OnRecord = function(g, sub, r)
 		if sub == "C" then
 			if g.state ~= "active" or g.theirHash or type(r[4]) ~= "string" or #r[4] > 32 then return end
@@ -235,6 +264,11 @@ Kit.New(Ships, {
 			if g.ready then StartBattle(g) end
 		elseif sub == "F" then
 			local n, cell = r[4], r[5]
+			local last = g.lastAnswer
+			if last and n == last[1] and cell == g.lastIn and n == g.n then
+				Ships.Send("R", g.id, n, last[2], last[3]) -- the same shot again (after a pause)
+				return
+			end
 			if g.state ~= "active" or g.phase ~= "battle" or g.pending or MyTurn(g) or n ~= g.n + 1 then return end
 			local res, len = Fire(g.board, cell)
 			if not res then return end
@@ -243,6 +277,7 @@ Kit.New(Ships, {
 			local opp = Ships.Short(g.opp)
 			g.note = res == "s" and (L["%s sank your ship (%d)."]):format(opp, len)
 				or res == "h" and (L["%s hit your ship."]):format(opp) or (L["%s missed."]):format(opp)
+			g.lastAnswer = { n, res, len }
 			Ships.Send("R", g.id, n, res, len)
 			if g.board.left == 0 then
 				Ships.Finish(g, "loss")

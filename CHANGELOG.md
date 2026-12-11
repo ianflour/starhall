@@ -1,5 +1,13 @@
 # Starhall
 
+## 2.10.0
+
+- **Unfinished mini-games are kept:** a tic-tac-toe, battleships or rock paper scissors game that is still running when you log out or reload comes back next time, paused. A new "Unfinished mini-games" view on the Games tab (also under the Mini-games button) lists them with the opponent, how far the game got, and Resume and Give up buttons.
+- **Games against guild members pause instead of ending:** if you or your opponent goes offline, the game pauses. When you are both online again it continues by itself, or press Resume. If a move or shot was still on its way when the game paused, it is sent again. If the two boards no longer match, the game is dropped and not counted.
+- Starting a new game no longer gives up a paused one; it waits in the list.
+- Both players need this version for a game against a guild member to resume.
+- The new texts are translated.
+
 ## 2.9.0
 
 - **Guild raid IDs on raid events:** the guild's raid IDs now show on calendar events for a specific raid, under the sign-ups, and list only that raid. The raid is the one picked as the event's picture in the game's calendar, or the raid named in the event title. Other events don't show them, and the default Raid Lockouts panel now shows only your own lockouts.
