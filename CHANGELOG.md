@@ -1,5 +1,13 @@
 # Starhall
 
+## 2.10.1
+
+- **Raid Prep, boss data after the Dec 10-11 hotfixes:** the bosses in Barrow Deeps and Hyjal Summit were tuned down, and the ability numbers now match the client's current data. For example, Amethrax's Crystal Breaker now does 250 (was 691), Chillhowl's Snowdrift does 40 (was 70), Mycosis does 12 per sec (was 15), Ruinous Blight does 67 (was 75) and Lunar Cascade does 40 (was 55).
+- New details from the same data: Chillhowl's Blizzard, Well of Sorrow's Power Overwhelming, Gharalis' Boiling Scream, Anara's Lunar Fire and Singularity, Elder Minderel's Moonfire, The Wild King's Dreamfall, and Vaelorian's abilities in the Time-Lost Battalion.
+- The game now gives the final encounter names, and Raid Prep shows them where they differ from the boss: "Sylvestris and Stormwraith", "Priestess of the Eclipse" (Anara Chillwind) and "The Restoration of Ala'ro" (Elder Minderel).
+- Hyjal Summit notes mention Archimonde's Fall, a new instance in the game files with Archimonde.
+- Translations updated.
+
 ## 2.10.0
 
 - **Unfinished mini-games are kept:** a tic-tac-toe, battleships or rock paper scissors game that is still running when you log out or reload comes back next time, paused. A new "Unfinished mini-games" view on the Games tab (also under the Mini-games button) lists them with the opponent, how far the game got, and Resume and Give up buttons.
