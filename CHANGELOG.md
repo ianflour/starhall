@@ -1,5 +1,14 @@
 # Starhall
 
+## 2.11.0
+
+- **Raid Prep, best setup by role:** a new section lists one setup per role or spec: tanks, strength and agility melee, hunters, fire, frost and arcane mages, warlocks, shadow priests, nature casters, and the two kinds of healers. Click one to see it in the side panel: the flask, the elixirs and buffs, a Blasted Lands buff, the food and what stacks with it, the staff imbue, and the potions in the order to drink them. Each item shows how many in the guild have it and can craft it, and "or" lists the alternatives. The list column shows how many of the setup's items someone in the guild has, e.g. "7/10". The role, class or spec filter applies.
+- **What stacks:** you can have one flask and one Well Fed food (from the game's own spell data), and every potion shares one 2-minute cooldown. Elixirs, juju and firewater stack with each other, but if two raise the same stat only the higher one counts. For example, Elixir of the Mongoose and Elixir of the Grizzly give +2% crit, not 4%, and Juju Power doesn't add to Elixir of Greater Strength. A setup never raises a stat twice, and its side panel lists what to skip because it overlaps. The elixir rules come from player testing, not from Blizzard.
+- Every consumable's tooltip and side panel now has a "Stacking" part: its rule, and which of the raid's other elixirs it overlaps with.
+- Forever's natural flasks are offered first only in Hyjal Summit and Barrow Deeps, where their bonus applies. Onyxia's setups use the Titans, Supreme Power or Distilled Wisdom.
+- New in the lists: Juju Power, Juju Might, Distilled and Winterfall Firewater, Major Troll's Blood Elixir, Gift of Arthas, the three Blasted Lands buffs, Smoked Desert Dumplings, Dragonbreath Chili and Rumsey Rum Black Label (both stack with Well Fed food), Mighty Rage Potion, and Potion of Demon Slaying for Barrow Deeps' demons. Item sources were updated from ForeverDB.
+- The new texts are translated.
+
 ## 2.10.1
 
 - **Raid Prep, boss data after the Dec 10-11 hotfixes:** the bosses in Barrow Deeps and Hyjal Summit were tuned down, and the ability numbers now match the client's current data. For example, Amethrax's Crystal Breaker now does 250 (was 691), Chillhowl's Snowdrift does 40 (was 70), Mycosis does 12 per sec (was 15), Ruinous Blight does 67 (was 75) and Lunar Cascade does 40 (was 55).

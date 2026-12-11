@@ -77,6 +77,22 @@ local BURST = {
 	{ r = { 1251740 }, note = "30 sec burst", best = { "PHYS" } },
 	{ r = { 1251734 }, note = "30 sec burst", best = { "SPELL" } },
 	{ r = { 1251747 }, note = "30 sec burst", best = { "HEAL" } },
+	{ r = { 17552 }, note = "rage and +60 strength for 20 sec (warriors)", best = { "WARRIOR" } },
+}
+-- Juju (Winterfall furbolgs, Winterspring), firewater and other buffs that count like elixirs:
+-- one Strength and one Attack Power buff (Icy Veins' Forever guides).
+local BUFFS = {
+	{ items = { 12451 }, note = "+30 strength (not with Elixir of Greater Strength)", best = { "TANK", "MELEE" } },
+	{ items = { 12460 }, note = "+40 attack power (not with firewater)", best = { "TANK", "MELEE" } },
+	{ items = { 246948, 12820 }, note = "+35 attack power (not with Juju Might)", best = { "TANK", "MELEE" } },
+	{ items = { 20004 }, note = "+12 health every 5 sec (tanks)", best = { "TANK" } },
+	{ items = { 9088 }, note = "+10 shadow resistance; attackers take more physical damage (tanks)", best = { "TANK" } },
+}
+-- Blasted Lands buffs: one at a time, beside elixirs of the same stat.
+local BLASTED = {
+	{ items = { 8411 }, note = "Blasted Lands: +25 stamina", best = { "TANK" } },
+	{ items = { 8412 }, note = "Blasted Lands: +25 agility", best = { "ROGUE", "HUNTER", "DRUID:Feral", "TANK", "WARRIOR" } },
+	{ items = { 8410 }, note = "Blasted Lands: +25 strength", best = { "WARRIOR", "PALADIN:Retribution", "SHAMAN:Enhancement", "DRUID:Feral" } },
 }
 -- Forever's staff imbue scrolls (1 hour, staff only; effects from the client's spell data).
 -- Spellbreak's spell is still encrypted in the game files.
@@ -93,10 +109,14 @@ local FOOD = {
 	{ r = { 25659 }, note = "well fed: +25 stamina", best = { "TANK" } },
 	{ r = { 1250145, 1250158 }, note = "well fed: +20 stamina", best = { "TANK" } },
 	{ r = { 1250147, 1250148 }, note = "well fed: +20 strength", best = { "WARRIOR", "PALADIN:Retribution", "SHAMAN:Enhancement", "DRUID:Feral" } },
+	{ items = { 20452 }, note = "well fed: +20 strength", best = { "WARRIOR", "PALADIN:Retribution", "SHAMAN:Enhancement", "DRUID:Feral" } },
 	{ r = { 1250146, 1250149 }, note = "well fed: +20 agility", best = { "ROGUE", "HUNTER", "DRUID:Feral", "WARRIOR:Fury" } },
 	{ r = { 1250143, 1250144, 1250152 }, note = "well fed: +20 intellect", best = { "HEAL", "MAGE", "WARLOCK" } },
 	{ r = { 18243 }, note = "well fed: +22 spell damage", best = { "SPELL" } },
 	{ r = { 18240 }, note = "well fed: +1% crit", best = { "PHYS" } },
+	-- Not Well Fed: they stack with the food above.
+	{ items = { 12217 }, note = "melee hits may deal fire damage; eat your Well Fed food first", best = { "MELEE" } },
+	{ items = { 21151 }, note = "drink: +15 stamina, beside food and chili", best = { "ALL" } },
 }
 local CLEANSE = {
 	{ r = { 11452 }, note = "removes a curse, disease, poison or magic effect every 5 sec", best = { "ALL" } },
@@ -104,6 +124,82 @@ local CLEANSE = {
 	{ r = { 23787 }, note = "removes poisons (First Aid)", best = { "ALL" } },
 }
 local ROYAL_SEAL = { 18465, 18466, 18467, 18468, 18469, 18470, 18471, 18472, 18473 } -- one per class
+
+---------------------------------------------------------------------------
+-- Stacking. Game rules: one flask at a time; one Well Fed buff (every buff food's spell has
+-- the client's Well Fed label, 4697); every potion shares one 2-minute cooldown (client spell
+-- category 4, "Combat Consumable (Potion)"); a staff holds one imbue. Elixirs stack with a
+-- flask, food and each other, but when two raise the same stat only the higher bonus counts
+-- (community-tested, e.g. two +2% crit elixirs give 2%; not confirmed by Blizzard). Juju and
+-- firewater count like elixirs: one Strength and one Attack Power buff. One Blasted Lands buff
+-- at a time, beside elixirs. Dragonbreath Chili and Rumsey Rum aren't Well Fed: they stack
+-- with it (Icy Veins' and RankedBoost's Forever guides).
+---------------------------------------------------------------------------
+local KIND = {} -- recipe or item ID -> "FLASK", "FOOD", "POTION", "IMBUE" or "ELIXIR"
+local function Kind(kind, list)
+	for _, e in ipairs(list) do
+		for _, id in ipairs(e.r or {}) do KIND[id] = kind end
+		for _, id in ipairs(e.items or {}) do KIND[id] = kind end
+	end
+end
+Kind("FLASK", FLASKS); Kind("FLASK", NATURAL_FLASKS); Kind("ELIXIR", ELIXIRS); Kind("FOOD", FOOD)
+Kind("POTION", HEAL_MANA); Kind("POTION", BURST); Kind("IMBUE", STAFF_IMBUES)
+Kind("ELIXIR", BUFFS); Kind("BLASTED", BLASTED)
+KIND[12217], KIND[21151] = "CHILI", "DRINK"
+-- Protection, slaying, Free Action, Restorative, Purification and Stoneshield potions.
+for _, id in ipairs({ 17575, 17578, 17577, 17576, 17574, 1251753, 1251752, 9224, 6624, 11452, 17572, 17570 }) do KIND[id] = "POTION" end
+-- The stats each elixir or buff raises (from the client's spell data), by recipe or item.
+local STATS = {
+	[17571] = { "AGI", "CRIT" }, [11472] = { "STR" }, [17557] = { "STR", "STA" }, [17573] = { "SPD" },
+	[11476] = { "SHADOW" }, [26277] = { "FIRE" }, [21923] = { "FROST" }, [24365] = { "MP5" },
+	[17555] = { "INT", "SPI" }, [17554] = { "ARMOR" }, [1250778] = { "HP", "ARMOR" }, [1250800] = { "STR", "CRIT" },
+	[1250799] = { "STR", "AGI" }, [1250777] = { "AGI", "INT" }, [1250786] = { "INT", "CRIT" }, [1250792] = { "NATURE" },
+	[1250782] = { "HEAL" }, [1250790] = { "MP5" }, [1250787] = { "SPI", "CRIT" }, [1250797] = { "SPI", "CRIT" },
+	[12451] = { "STR" }, [12460] = { "AP" }, [246948] = { "AP" }, [12820] = { "AP" }, [20004] = { "HP5" }, [9088] = { "SHADOWRES" },
+}
+Prep.KIND, Prep.STATS = KIND, STATS -- tests
+local STAT_NAME = {
+	AGI = L["agility"], STR = L["strength"], STA = L["stamina"], INT = L["intellect"], SPI = L["spirit"],
+	CRIT = L["crit"], SPD = L["spell damage"], HEAL = L["healing"], MP5 = L["mana regeneration"], ARMOR = L["armor"],
+	HP = L["health"], AP = L["attack power"], HP5 = L["health regeneration"], SHADOWRES = L["shadow resistance"], FIRE = L["fire damage"], FROST = L["frost damage"], SHADOW = L["shadow damage"], NATURE = L["nature damage"],
+}
+
+-- Best setup per role or spec: the flask, elixirs and buffs whose stats never overlap (a slot
+-- lists versions of one buff: drink one), a Blasted Lands buff, one Well Fed food plus what
+-- stacks with it, a staff imbue and the potions in the order to drink them. Alternatives are
+-- listed best first; a raid shows only those it lists (natural flasks: Hyjal & Barrow Deeps).
+local CASTER_FOOD, HEAL_FOOD = { 1225762, 1225763, 18243 }, { 1225762, 1225763, 1250143, 1250144, 1250152 }
+local STR_BUFF, AP_BUFF = { 12451, 11472 }, { 12460, 246948, 12820 }
+local function Caster(name, best, elixirs, imbue)
+	return { name = name, best = best, flask = { 17637, 1293562 }, elixirs = elixirs, food = CASTER_FOOD,
+		extras = { 21151 }, imbue = imbue, potions = { 1251734, 17580 } }
+end
+Prep.SETUPS = {
+	{ name = "Tanks", best = { "TANK" }, flask = { 17635, 1293561 },
+		elixirs = { { 1250778 }, { 17571 }, STR_BUFF, AP_BUFF, { 20004 }, { 9088 } }, blasted = { 8411, 8412, 8410 },
+		food = { 25659, 1250145, 1250158, 20452 }, extras = { 12217, 21151 }, potions = { 17570, 17556 } },
+	{ name = "Strength melee", best = { "WARRIOR:Arms", "WARRIOR:Fury", "PALADIN:Retribution", "SHAMAN:Enhancement" },
+		flask = { 1293560, 17635 }, elixirs = { { 17571 }, STR_BUFF, AP_BUFF }, blasted = { 8410, 8412 },
+		food = { 20452, 1250147, 1250148 }, extras = { 12217, 21151 }, potions = { 1251740, 17556 } },
+	{ name = "Agility melee", best = { "ROGUE", "DRUID:Feral" }, flask = { 1293560, 17635 },
+		elixirs = { { 17571 }, STR_BUFF, AP_BUFF }, blasted = { 8412, 8410 },
+		food = { 1250146, 1250149 }, extras = { 12217, 21151 }, potions = { 1251740, 17556 } },
+	{ name = "Hunters", best = { "HUNTER" }, flask = { 1293560, 17635 },
+		elixirs = { { 17571 }, { 1250790 } }, blasted = { 8412 },
+		food = { 1250146, 1250149 }, extras = { 21151 }, potions = { 1251740, 17580 } },
+	Caster("Fire mages", { "MAGE:Fire" }, { { 17573 }, { 26277 }, { 1250786 } }, { 277500, 277502 }),
+	Caster("Frost mages", { "MAGE:Frost" }, { { 17573 }, { 21923 }, { 1250786 } }, { 277501, 277502 }),
+	Caster("Arcane mages", { "MAGE:Arcane" }, { { 17573 }, { 1250786 } }, { 277502, 277494 }),
+	Caster("Warlocks", { "WARLOCK" }, { { 17573 }, { 11476 }, { 26277 }, { 1250786 } }, { 277502, 277494 }),
+	Caster("Shadow priests", { "PRIEST:Shadow" }, { { 17573 }, { 11476 }, { 1250790 } }, { 277494 }),
+	Caster("Nature casters", { "DRUID:Balance", "SHAMAN:Elemental" }, { { 17573 }, { 1250792 }, { 1250786 } }, { 277502, 277494 }),
+	{ name = "Priest & druid healers", best = { "PRIEST:Holy", "PRIEST:Discipline", "DRUID:Restoration" }, flask = { 17636 },
+		elixirs = { { 1250782 }, { 1250790 }, { 1250797, 1250787 } }, food = HEAL_FOOD, extras = { 21151 },
+		imbue = { 277502 }, potions = { 1251747, 17580 } },
+	{ name = "Paladin & shaman healers", best = { "PALADIN:Holy", "SHAMAN:Restoration" }, flask = { 17636 },
+		elixirs = { { 1250782 }, { 1250790 }, { 1250786 } }, food = HEAL_FOOD, extras = { 21151 },
+		imbue = { 277502 }, potions = { 1251747, 17580 } },
+}
 local function Join(...)
 	local out = {}
 	for _, list in ipairs({ ... }) do for _, e in ipairs(list) do out[#out + 1] = e end end
@@ -154,9 +250,10 @@ Prep.RAIDS = {
 			{ items = { 13180 }, note = "AoE damage to undead", best = { "ALL" } },
 			{ r = { 1251753 }, note = "+180 AP vs beasts for 5 min (Chillhowl, Khalith)", best = { "PHYS" } },
 			{ r = { 1251752 }, note = "+105 spell damage vs elementals for 5 min (Well of Sorrow?)", best = { "SPELL" } },
+		{ items = { 9224 }, note = "+180 AP vs demons for 5 min (Ravus & Darlissa, Umbrinoth)", best = { "PHYS" } },
 		}, CLEANSE, {
 			{ r = { 6624 }, note = "stun & root immunity (webs, traps, Paralyzing Venom)", best = { "TANK", "MELEE" } },
-		}, HEAL_MANA, BURST, STAFF_IMBUES, NATURAL_FLASKS, FLASKS, ELIXIRS),
+		}, HEAL_MANA, BURST, STAFF_IMBUES, NATURAL_FLASKS, FLASKS, ELIXIRS, BUFFS, BLASTED),
 		food = FOOD,
 		equipment = {
 			{ items = { 277136 }, note = "opens Vord'anaar Prison inside (datamined)", best = { "ALL" } },
@@ -221,7 +318,7 @@ Prep.RAIDS = {
 		}, Rows(CLEANSE, { [17572] = "poison & disease (Council of Thorns, Ancient of Decay?)" }), {
 			{ r = { 6624 }, note = "stuns & roots: Savage Slam, Fractured Soul, Bloom", best = { "TANK", "MELEE" } },
 		}, HEAL_MANA, BURST, STAFF_IMBUES, NATURAL_FLASKS, FLASKS,
-		Rows(ELIXIRS, { [26277] = "+40 fire damage: Elder Minderel takes 25% more while frozen" })),
+		Rows(ELIXIRS, { [26277] = "+40 fire damage: Elder Minderel takes 25% more while frozen" }), BUFFS, BLASTED),
 		food = FOOD,
 		equipment = {
 			{ items = { 19120, 270275 }, note = "AP tripled in Forest", best = { "PHYS" } },
@@ -257,7 +354,7 @@ Prep.RAIDS = {
 			{ r = { 17574 }, note = "breaths & fireballs", best = { "ALL" } },
 			{ items = { 12455 }, note = "+15 fire resistance", best = { "ALL" } },
 			{ r = { 17570 }, note = "tanks", best = { "TANK" } },
-		}, HEAL_MANA, BURST, STAFF_IMBUES, FLASKS, ELIXIRS),
+		}, HEAL_MANA, BURST, STAFF_IMBUES, FLASKS, ELIXIRS, BUFFS, BLASTED),
 		food = FOOD,
 		equipment = {
 			{ items = { 16309 }, note = "required to enter (in bags)", best = { "ALL" } },
@@ -667,6 +764,57 @@ local function EntryIcon(e)
 	return icon or 134400
 end
 
+local function EntryID(e) return (e.r and e.r[1]) or (e.items and e.items[1]) end
+local function StatText(stats)
+	local t = {}
+	for i, s in ipairs(stats) do t[i] = STAT_NAME[s] or s end
+	return table.concat(t, ", ")
+end
+-- The stats two elixirs both raise.
+local function SharedStats(a, b)
+	local out = {}
+	for _, s in ipairs(STATS[EntryID(a)] or {}) do
+		for _, o in ipairs(STATS[EntryID(b)] or {}) do if s == o then out[#out + 1] = s end end
+	end
+	return out
+end
+Prep.SharedStats = SharedStats -- tests
+-- Other elixirs in `list` that raise one of e's stats: { { entry, stats }, ... }
+local function Overlaps(e, list)
+	local out = {}
+	if not STATS[EntryID(e)] then return out end
+	for _, o in ipairs(list or {}) do
+		if o ~= e and STATS[EntryID(o)] then
+			local shared = SharedStats(e, o)
+			if shared[1] then out[#out + 1] = { o, shared } end
+		end
+	end
+	return out
+end
+Prep.Overlaps = Overlaps -- tests
+
+local STACK_RULE = {
+	FLASK = L["One flask at a time: a second one replaces it."],
+	FOOD = L["One Well Fed buff at a time: a second food replaces it."],
+	POTION = L["All potions share one 2-minute cooldown."],
+	IMBUE = L["One imbue on a staff at a time: a second one replaces it."],
+	ELIXIR = L["Stacks with a flask, food and elixirs for other stats."],
+	BLASTED = L["One Blasted Lands buff at a time; it stacks with elixirs."],
+	CHILI = L["Not Well Fed: stacks with your food. Eat the food first."],
+	DRINK = L["Not Well Fed: stacks with your food and Dragonbreath Chili."],
+}
+-- How an entry stacks: the rule, then (elixirs) the overlaps with the raid's other elixirs.
+local function StackLines(e, list)
+	local kind = KIND[EntryID(e)]
+	if not kind then return {} end
+	local out = { STACK_RULE[kind] }
+	for _, o in ipairs(Overlaps(e, list)) do
+		out[#out + 1] = (L["Overlaps with %s (%s): only the higher bonus counts."]):format(EntryName(o[1]), StatText(o[2]))
+	end
+	return out
+end
+Prep.StackLines = StackLines -- tests
+
 function Prep:Build(page)
 	self.page = page
 	self.raid = Prep.RAIDS[1]
@@ -780,7 +928,7 @@ local function InfoTooltip(owner, e)
 	GameTooltip:Show()
 end
 
-local function ItemTooltip(owner, e)
+local function ItemTooltip(owner, e, list)
 	if e.q or e.faction then return InfoTooltip(owner, e) end
 	local id = EntryItems(e)[1]
 	if not id then return end
@@ -788,6 +936,7 @@ local function ItemTooltip(owner, e)
 	GameTooltip:SetItemByID(id)
 	if e.note then GameTooltip:AddLine(L[e.note], 0.4, 1, 0.8, true) end
 	if e.best then GameTooltip:AddLine(L["Best for"] .. ": " .. BestText(e), 1, 1, 1, true) end
+	for _, line in ipairs(StackLines(e, list)) do GameTooltip:AddLine(line, 1, 0.82, 0, true) end
 	local sources = e.items and SourceRows(e) or {}
 	if sources[1] then
 		GameTooltip:AddLine(" ")
@@ -837,6 +986,23 @@ function Prep:InitRow(row, data)
 		f.craft:SetText("")
 		return
 	end
+	if data.setup then
+		-- A click shows the role's setup in the side panel; another click goes back.
+		local s = data.setup
+		row.Selected:SetShown(self.selected and self.selected.setup == s)
+		row:SetScript("OnEnter", nil)
+		row:SetScript("OnClick", function()
+			local same = self.selected and self.selected.setup == s
+			self.selected = not same and { setup = s } or nil
+			self:Refresh()
+		end)
+		f.name:SetText("|TInterface\\Icons\\INV_Potion_97:14:14|t " .. L[s.name])
+		f.note:SetText(GREEN_FONT_COLOR:WrapTextInColorCode(L["no overlaps"]))
+		f.best:SetText(BestIcons(s))
+		f.have:SetText(data.owners)
+		f.craft:SetText("")
+		return
+	end
 	local e = data.e
 	f.name:SetText(("|T%s:14:14|t %s"):format(EntryIcon(e), EntryName(e)))
 	f.note:SetText(e.note and GREEN_FONT_COLOR:WrapTextInColorCode(L[e.note]) or "")
@@ -848,7 +1014,7 @@ function Prep:InitRow(row, data)
 		f.craft:SetText(data.crafters > 0 and data.crafters or RED_FONT_COLOR:WrapTextInColorCode("0"))
 	end
 	row.Selected:SetShown(self.selected == e)
-	row:SetScript("OnEnter", function(r) ItemTooltip(r, e) end)
+	row:SetScript("OnEnter", function(r) ItemTooltip(r, e, self.raid.consumables) end)
 	row:SetScript("OnClick", function()
 		if not (e.q or e.faction) and ns.LinkClick(EntryItems(e)[1], e.r and e.r[1]) then return end
 		self.selected = (self.selected ~= e) and e or nil; self:Refresh()
@@ -953,6 +1119,13 @@ function Prep:Refresh()
 	local rows = {}
 	rows[#rows + 1] = { header = (L["Bosses (%d)"]):format(#raid.bosses) }
 	for _, b in ipairs(raid.bosses) do rows[#rows + 1] = { boss = b } end
+	local setupHeader
+	for _, s in ipairs(Prep.SETUPS) do
+		if Matches(s, self.filter) then
+			if not setupHeader then setupHeader = true; rows[#rows + 1] = { header = L["Best setup by role"] } end
+			rows[#rows + 1] = { setup = s, owners = Prep.SetupOwners(raid, s, owned) }
+		end
+	end
 	for _, section in ipairs({ { L["Useful consumables"], raid.consumables }, { L["Buff food"], raid.food },
 		{ L["Useful equipment"], raid.equipment } }) do
 		local header
@@ -1032,6 +1205,118 @@ local function Wrap(fs, text, width)
 end
 Prep.Wrap = Wrap -- tests
 
+---------------------------------------------------------------------------
+-- Best setups
+---------------------------------------------------------------------------
+-- The raid's entry for a recipe or item ID (false when the raid doesn't list it).
+local function RaidEntry(raid, id)
+	raid.byID = raid.byID or {}
+	if raid.byID[id] == nil then
+		local found = false
+		for _, list in ipairs({ raid.consumables, raid.food, raid.equipment }) do
+			for _, e in ipairs(list) do if EntryID(e) == id then found = e break end end
+			if found then break end
+		end
+		raid.byID[id] = found
+	end
+	return raid.byID[id] or nil
+end
+-- A slot's alternatives this raid lists, best first.
+local function SlotEntries(raid, ids)
+	local out = {}
+	for _, id in ipairs(ids or {}) do out[#out + 1] = RaidEntry(raid, id) end
+	return out
+end
+-- The setup's slots in this raid: { { kind, { entry, ... } }, ... }, empty slots left out.
+local function SetupSlots(raid, s)
+	local out = {}
+	local function Add(kind, ids) local list = SlotEntries(raid, ids); if list[1] then out[#out + 1] = { kind, list } end end
+	Add("FLASK", s.flask)
+	for _, slot in ipairs(s.elixirs or {}) do Add("ELIXIR", slot) end
+	Add("BLASTED", s.blasted)
+	Add("FOOD", s.food)
+	for _, id in ipairs(s.extras or {}) do Add("EXTRA", { id }) end
+	Add("IMBUE", s.imbue)
+	for _, id in ipairs(s.potions or {}) do Add("POTION", { id }) end
+	return out
+end
+Prep.SetupSlots = SetupSlots -- tests
+
+-- "5/9": the setup's slots someone in the guild has an item for.
+function Prep.SetupOwners(raid, s, owned)
+	local slots, have = SetupSlots(raid, s), 0
+	for _, slot in ipairs(slots) do
+		for _, e in ipairs(slot[2]) do if Owners(e, owned)[1] then have = have + 1 break end end
+	end
+	return ("%d/%d"):format(have, #slots)
+end
+
+local SLOT_HEADER = {
+	FLASK = L["Flask (one at a time)"], ELIXIR = L["Elixirs & buffs (each stat once)"],
+	BLASTED = L["Blasted Lands buff (one at a time)"], FOOD = L["Food (one Well Fed buff)"],
+	EXTRA = L["Also with your food"], IMBUE = L["Staff imbue (staff only)"], POTION = L["Potions in this order (shared 2 min cooldown)"],
+}
+
+function Prep:SetupDetail(s, rows)
+	local d, raid = self.detail, self.raid
+	d.icon:SetTexture("Interface\\Icons\\INV_Potion_97")
+	d.title:SetText(L[s.name])
+	d.sub:SetText(BestText(s))
+	d.head:SetScript("OnEnter", nil)
+	local function Row(e, prefix, suffix)
+		local owners, crafters = #Owners(e, self.owned), e.r and #Crafters(e, self.index, self.onlineOnly)
+		local counts = crafters and (L["have %d · craft %d"]):format(owners, crafters) or (L["have %d"]):format(owners)
+		return { text = (prefix or "") .. ("|T%s:14:14|t %s"):format(EntryIcon(e), EntryName(e)) .. (suffix or ""),
+			price = (owners > 0 or (crafters or 0) > 0) and counts or GRAY_FONT_COLOR:WrapTextInColorCode(counts), item = EntryItems(e)[1] }
+	end
+	local chosen, last, potion = {}, nil, 0
+	for _, slot in ipairs(SetupSlots(raid, s)) do
+		local kind, list = slot[1], slot[2]
+		if kind ~= last then rows[#rows + 1] = { header = SLOT_HEADER[kind] }; last = kind end
+		for i, e in ipairs(list) do
+			local stats = STATS[EntryID(e)]
+			local suffix = stats and GRAY_FONT_COLOR:WrapTextInColorCode("  " .. StatText(stats))
+				or (i > 1 and e.note and GRAY_FONT_COLOR:WrapTextInColorCode("  " .. L[e.note])) or nil
+			local prefix = i > 1 and (GRAY_FONT_COLOR:WrapTextInColorCode(L["or"]) .. " ") or nil
+			if kind == "POTION" then potion = potion + 1; prefix = potion .. ". " end
+			if kind == "EXTRA" then prefix = "+ " end
+			rows[#rows + 1] = Row(e, prefix, suffix)
+			if kind == "ELIXIR" then chosen[#chosen + 1] = e end
+		end
+	end
+	if last == "POTION" then
+		rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["A protection potion takes a turn when a boss calls for it."]) }
+	end
+	-- Elixirs and buffs for these specs that add nothing next to the setup's.
+	local skip = {}
+	for _, o in ipairs(raid.consumables) do
+		if KIND[EntryID(o)] == "ELIXIR" and STATS[EntryID(o)] then
+			local mine, relevant = false, false
+			for _, c in ipairs(chosen) do if c == o or EntryID(c) == EntryID(o) then mine = true end end
+			for _, c in ipairs(BestBy(s)) do
+				for _, sp in ipairs(c[2] or SPECS_OF[c[1]]) do
+					if Matches(o, "SPEC:" .. c[1] .. ":" .. sp) then relevant = true end
+				end
+			end
+			if not mine and relevant then
+				for _, c in ipairs(chosen) do
+					local shared = SharedStats(o, c)
+					if shared[1] then
+						skip[#skip + 1] = { text = (L["%s: its %s already comes from %s"]):format(EntryName(o), StatText(shared), EntryName(c)), item = EntryItems(o)[1] }
+						break
+					end
+				end
+			end
+		end
+	end
+	if skip[1] then
+		rows[#rows + 1] = { header = L["Skip: overlaps with this setup"] }
+		for _, r in ipairs(skip) do rows[#rows + 1] = r end
+	end
+	rows[#rows + 1] = { header = "" }
+	rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Click the entry again to go back."]) }
+end
+
 function Prep:RefreshDetail()
 	local d, raid, e = self.detail, self.raid, self.selected
 	local rows = {}
@@ -1076,6 +1361,7 @@ function Prep:RefreshDetail()
 		rows[#rows + 1] = { text = L["has it and who can craft it."] }
 		rows[#rows + 1] = { text = L["Items also show where to get them."] }
 		rows[#rows + 1] = { text = L["Click a boss to see its abilities."] }
+		rows[#rows + 1] = { text = L["Click a setup to see what stacks."] }
 		rows[#rows + 1] = { text = L["Filter by role, class or spec above."] }
 	elseif boss then
 		d.icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
@@ -1096,11 +1382,13 @@ function Prep:RefreshDetail()
 		end
 		rows[#rows + 1] = { header = "" }
 		rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Click the entry again to go back."]) }
+	elseif e.setup then
+		self:SetupDetail(e.setup, rows)
 	elseif e.q or e.faction then
 		d.icon:SetTexture(EntryIcon(e))
 		d.title:SetText(EntryName(e))
 		d.sub:SetText(e.note and L[e.note] or "")
-		d.head:SetScript("OnEnter", function(h) ItemTooltip(h, e) end)
+		d.head:SetScript("OnEnter", function(h) ItemTooltip(h, e, raid.consumables) end)
 		if e.faction then
 			local list = Standings(e, self.onlineOnly)
 			table.sort(list, function(a, b)
@@ -1138,7 +1426,7 @@ function Prep:RefreshDetail()
 		d.icon:SetTexture(EntryIcon(e))
 		d.title:SetText(EntryName(e))
 		d.sub:SetText(e.note and L[e.note] or "")
-		d.head:SetScript("OnEnter", function(h) ItemTooltip(h, e) end)
+		d.head:SetScript("OnEnter", function(h) ItemTooltip(h, e, raid.consumables) end)
 		if e.best then
 			rows[#rows + 1] = { header = L["Best for"] }
 			local by = BestBy(e)
@@ -1148,6 +1436,17 @@ function Prep:RefreshDetail()
 					.. (c[2] and HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(": " .. SpecList(c[2])) or "") }
 			end
 			if by.all then rows[#rows + 1] = { text = L["Everyone"] } end
+		end
+		local stack = StackLines(e, raid.consumables)
+		if stack[1] then
+			rows[#rows + 1] = { header = L["Stacking"] }
+			local width = tonumber(d.box:GetWidth())
+			width = (width and width > 80) and (width - 40) or 240
+			for _, line in ipairs(stack) do
+				for i, part in ipairs(Wrap(d.measure, line, width)) do
+					rows[#rows + 1] = { text = (i == 1 and "|cffffd100•|r " or "    ") .. part }
+				end
+			end
 		end
 		local owners = Owners(e, self.owned)
 		table.sort(owners, ByOnlineThenName)
