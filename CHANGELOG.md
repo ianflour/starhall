@@ -1,5 +1,16 @@
 # Starhall
 
+## 2.12.0
+
+- **Raid Prep, boss tactics from talentsforever.com:** every boss in Barrow Deeps and Hyjal Summit, plus Onyxia, has a new description: what each ability does with the numbers seen in Warcraft Logs, what kills raids most, and what to do about it (spread, swap tanks, dispel, interrupt, kite). The Barrow Deeps and Hyjal logs are from Dec 10, mostly before that day's hotfix, and the texts say what the hotfix weakened. Ravus and Darlissa keep their old text, since the site has no new numbers for them.
+- Boss types were confirmed or corrected: Sylvestris, Anara, Minderel, Stillwind, the Council of Thorns, The Wild King and Del'lynar are night elves, Gharalis is a lizard, the Well of Sorrow is a water elemental and Amethrax is a crystal giant.
+- **Hyjal Summit:** how to get in (Shrouding potions from Evie Whirlbrew in Everlook, the door east of the flight point), the boss order on the three paths, and the weekly lockout.
+- **Barrow Deeps:** the entrances, Intricate Filigree, the weekly lockout, and the Watchers.
+- **Onyxia's Lair:** both attunement chains and the fire resistance sources.
+- The natural flasks show their raid bonus (Accuracy +2% hit, Aggression +2% crit) in each raid's notes.
+- Each raid's consumable notes now name the bosses each resistance potion is for, and the cleanses list which curses, poisons and diseases they remove. Greater Stoneshield is now suggested for tanks against Crystal Breaker and Dreadful Pierce (Barrow Deeps) and Vicious Bite, Charged Shot and Maul (Hyjal Summit). The elementals potion was taken out of Hyjal Summit's list: none of its bosses are elementals.
+- The new texts are translated.
+
 ## 2.11.0
 
 - **Raid Prep, best setup by role:** a new section lists one setup per role or spec: tanks, strength and agility melee, hunters, fire, frost and arcane mages, warlocks, shadow priests, nature casters, and the two kinds of healers. Click one to see it in the side panel: the flask, the elixirs and buffs, a Blasted Lands buff, the food and what stacks with it, the staff imbue, and the potions in the order to drink them. Each item shows how many in the guild have it and can craft it, and "or" lists the alternatives. The list column shows how many of the setup's items someone in the guild has, e.g. "7/10". The role, class or spec filter applies.
