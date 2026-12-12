@@ -57,6 +57,17 @@ T["Enable ForeverDB for quest and item details."] = "启用 ForeverDB 以查看�
 T["ForeverDB could not be loaded ("] = "ForeverDB 无法加载（"
 T["Details are available out of combat."] = "脱战后可查看详情。"
 
+-- Bank characters
+T["Bank"] = "银行"
+T["Bank character"] = "银行角色"
+T["Owner"] = "所有者"
+T["No bank characters yet. Set a character's role to Bank on the Roster tab."] = "还没有银行角色。在“成员”标签页中把角色的职责设为银行。"
+T["Select a bank character."] = "选择一个银行角色。"
+T["Whisper owner"] = "密语所有者"
+T["Edit in Roster"] = "在成员中编辑"
+T["Set the owner as the main character on the Roster tab."] = "在“成员”标签页中把所有者设为主角色。"
+T["Bank characters: %d"] = "银行角色：%d"
+
 -- Roster
 T["Main"] = "大号"
 T["Main character"] = "主角色"

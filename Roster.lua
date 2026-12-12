@@ -38,6 +38,7 @@ local function LastOnline(info)
 	elseif info.lastH > 0 then return Say(info.lastH, "Offline: %d hour", "Offline: %d hours")
 	else return L["Offline: less than an hour"] end
 end
+Roster.LastOnline = LastOnline -- the Bank tab too
 
 ---------------------------------------------------------------------------
 -- Build
@@ -82,15 +83,14 @@ function Roster:InitRow(row, data)
 	local f, info, rec = row.fields, data.info, data.rec
 	f.name:SetText(ns.ColoredName(data.name, true))
 	f.level:SetText(info.level or "")
-	-- Main role, and the second role smaller beside it.
-	local atlas, atlas2 = ns.ROLE_ATLAS[rec.role or ""], ns.ROLE_ATLAS[rec.role2 or ""]
+	-- Main role (or bank), and the second role smaller beside it.
+	local atlas2 = ns.ROLE_ATLAS[rec.role2 or ""]
 	row.roleIcon:ClearAllPoints()
 	row.roleIcon:SetPoint("CENTER", row.fields.role, "CENTER", atlas2 and -7 or 0, 0)
-	row.roleIcon:SetShown(atlas ~= nil)
-	if atlas then row.roleIcon:SetAtlas(atlas) end
+	local hasRole = ns.SetRoleIcon(row.roleIcon, rec.role)
 	row.role2Icon:ClearAllPoints()
 	row.role2Icon:SetPoint("LEFT", row.roleIcon, "RIGHT", 1, -1)
-	row.role2Icon:SetShown(atlas2 ~= nil and atlas ~= nil)
+	row.role2Icon:SetShown(atlas2 ~= nil and hasRole)
 	if atlas2 then row.role2Icon:SetAtlas(atlas2); row.role2Icon:SetAlpha(0.85) end
 	f.zone:SetText(info.zone or "")
 	f.main:SetText(rec.main or "")
@@ -143,11 +143,15 @@ function Roster:BuildDetail(page, list)
 		local function Is(v) return (self.editRole or "") == v end
 		local function Set(v)
 			self.editRole = v
-			if v == "" or self.editRole2 == v then self.editRole2 = "" end -- no second role without a first
+			-- No second role without a first, nor for a bank character.
+			if v == "" or v == ns.BANK or self.editRole2 == v then self.editRole2 = "" end
 			d.role2:GenerateMenu()
+			d.role2:SetEnabled(ns.CanEditMember(self.selected) and v ~= ns.BANK)
 		end
 		root:CreateRadio(NONE or "None", Is, Set, "")
 		for _, r in ipairs(ns.ROLES) do root:CreateRadio(ns.RoleIcon(r) .. " " .. ns.ROLE_LABEL[r], Is, Set, r) end
+		root:CreateDivider()
+		root:CreateRadio(ns.RoleIcon(ns.BANK) .. " " .. L["Bank character"], Is, Set, ns.BANK)
 	end)
 	-- Second role (off-spec): any role but the first.
 	d.role2 = W.Dropdown(body, 140)
@@ -159,7 +163,7 @@ function Roster:BuildDetail(page, list)
 		local function Set(v) self.editRole2 = v end
 		root:CreateRadio(L["No second role"], Is, Set, "")
 		for _, r in ipairs(ns.ROLES) do
-			if r ~= (self.editRole or "") and (self.editRole or "") ~= "" then
+			if r ~= (self.editRole or "") and (self.editRole or "") ~= "" and self.editRole ~= ns.BANK then
 				root:CreateRadio(ns.RoleIcon(r) .. " " .. ns.ROLE_LABEL[r], Is, Set, r)
 			end
 		end
@@ -232,7 +236,7 @@ function Roster:RefreshDetail()
 
 	local canEdit, officer = ns.CanEditMember(name), ns.IAmOfficer()
 	d.role:SetEnabled(canEdit)
-	d.role2:SetEnabled(canEdit)
+	d.role2:SetEnabled(canEdit and self.editRole ~= ns.BANK)
 	d.main:SetEditable(canEdit)
 	d.note:SetEditable(canEdit)
 	d.save:SetEnabled(canEdit)
@@ -258,7 +262,7 @@ function Roster:Save()
 	if not (name and ns.g and ns.CanEditMember(name)) then return end
 	d.main:ClearFocus(); d.note:ClearFocus(); d.onote:ClearFocus()
 	local role, main, note = self.editRole or "", strtrim(d.main:GetText()), strtrim(d.note:GetText())
-	local role2 = (role ~= "" and self.editRole2 ~= role) and (self.editRole2 or "") or ""
+	local role2 = (role ~= "" and role ~= ns.BANK and self.editRole2 ~= role) and (self.editRole2 or "") or ""
 	local rec = ns.GetMember(name) or EMPTY
 	if role ~= (rec.role or "") or role2 ~= (rec.role2 or "") or main ~= (rec.main or "") or note ~= (rec.note or "") then
 		ns.SetMember(name, role, main, note, role2)

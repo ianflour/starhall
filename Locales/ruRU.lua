@@ -60,6 +60,17 @@ T["Enable ForeverDB for quest and item details."] =
 T["ForeverDB could not be loaded ("] = "Не удалось загрузить ForeverDB ("
 T["Details are available out of combat."] = "Подробности доступны вне боя."
 
+-- Bank characters
+T["Bank"] = "Банк"
+T["Bank character"] = "Банковский персонаж"
+T["Owner"] = "Владелец"
+T["No bank characters yet. Set a character's role to Bank on the Roster tab."] = "Банковских персонажей пока нет. Назначьте персонажу роль «Банк» на вкладке «Состав»."
+T["Select a bank character."] = "Выберите банковского персонажа."
+T["Whisper owner"] = "Шепнуть владельцу"
+T["Edit in Roster"] = "Изменить в «Составе»"
+T["Set the owner as the main character on the Roster tab."] = "Укажите владельца как основного персонажа на вкладке «Состав»."
+T["Bank characters: %d"] = "Банковские персонажи: %d"
+
 -- Roster
 T["Main"] = "Основной"
 T["Main character"] = "Основной персонаж"

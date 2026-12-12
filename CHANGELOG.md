@@ -1,5 +1,13 @@
 # Starhall
 
+## 2.13.0
+
+- **Bank characters:** a new **Bank** role on the Roster tab, for the guild's bank alts. Set the owner as the character's main.
+- **New Bank tab** lists every bank character, online or not: its owner, where it is, its note and the guild note. Click one to whisper its owner, or to edit it on the Roster tab.
+- Bank characters are left out of Classes & Roles, raid sign-up role counts and the calendar invite counts, and have no second role.
+- Everyone in the guild needs this version to see the Bank role; older versions ignore those entries.
+- The new texts are translated.
+
 ## 2.12.0
 
 - **Raid Prep, boss tactics from talentsforever.com:** every boss in Barrow Deeps and Hyjal Summit, plus Onyxia, has a new description: what each ability does with the numbers seen in Warcraft Logs, what kills raids most, and what to do about it (spread, swap tanks, dispel, interrupt, kite). The Barrow Deeps and Hyjal logs are from Dec 10, mostly before that day's hotfix, and the texts say what the hotfix weakened. Ravus and Darlissa keep their old text, since the site has no new numbers for them.

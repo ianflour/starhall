@@ -28,9 +28,25 @@ ns.ROLE_LABEL = { TANK = TANK or "Tank", HEALER = HEALER or "Healer", DAMAGER = 
 local ROLE_ATLAS = { TANK = "roleicon-tiny-tank", HEALER = "roleicon-tiny-healer", DAMAGER = "roleicon-tiny-dps" }
 ns.ROLE_ATLAS = ROLE_ATLAS
 
+-- Bank characters: a role of their own, never a raid role (not in ns.ROLES, no atlas,
+-- no second role), listed on the Bank tab and left out of raid composition and sign-ups.
+ns.BANK = "BANK"
+ns.ROLE_LABEL.BANK = L["Bank"]
+local ROLE_TEXTURE = { BANK = "Interface\\MoneyFrame\\UI-GoldIcon" }
+
 function ns.RoleIcon(role, size)
 	local atlas = ROLE_ATLAS[role]
-	return atlas and CreateAtlasMarkup(atlas, size or 14, size or 14) or ""
+	if atlas then return CreateAtlasMarkup(atlas, size or 14, size or 14) end
+	local file = ROLE_TEXTURE[role]
+	return file and ("|T%s:%d:%d|t"):format(file, size or 14, size or 14) or ""
+end
+
+-- Shows a role's icon on a texture (raid roles and bank). Returns whether it has one.
+function ns.SetRoleIcon(tex, role)
+	local atlas, file = ROLE_ATLAS[role or ""], ROLE_TEXTURE[role or ""]
+	if atlas then tex:SetAtlas(atlas) elseif file then tex:SetTexture(file) end
+	tex:SetShown(atlas ~= nil or file ~= nil)
+	return atlas ~= nil or file ~= nil
 end
 
 ---------------------------------------------------------------------------
@@ -354,7 +370,8 @@ function ns.LoadGuild()
 	return true
 end
 
-local VALID_ROLE = { [""] = true, TANK = true, HEALER = true, DAMAGER = true }
+local VALID_ROLE = { [""] = true, TANK = true, HEALER = true, DAMAGER = true, BANK = true }
+local VALID_ROLE2 = { [""] = true, TANK = true, HEALER = true, DAMAGER = true } -- a bank character has no second role
 
 -- Members ------------------------------------------------------------------
 function ns.GetMember(name) return ns.g and ns.g.members[name] end
@@ -362,7 +379,7 @@ function ns.GetMember(name) return ns.g and ns.g.members[name] end
 -- role2: an optional second role (off-spec), never the same as role.
 function ns.SetMember(name, role, main, note, role2)
 	role, role2 = role or "", role2 or ""
-	if role2 == role then role2 = "" end
+	if role2 == role or role == ns.BANK or not VALID_ROLE2[role2] then role2 = "" end
 	local rec = { role = role, role2 = role2, main = main or "", note = note or "", u = ns.Now(), by = ns.Me() }
 	ns.g.members[name] = rec
 	ns.Comm.Send("GUILD", ns.Comm.EncMember(name, rec))
@@ -371,7 +388,7 @@ end
 
 function ns.ApplyMember(name, rec)
 	if not (name and rec.by) or not VALID_ROLE[rec.role] then return end
-	if not VALID_ROLE[rec.role2 or ""] or rec.role2 == rec.role then rec.role2 = "" end
+	if not VALID_ROLE2[rec.role2 or ""] or rec.role2 == rec.role or rec.role == ns.BANK then rec.role2 = "" end
 	if not (rec.by == name or ns.IsOfficer(rec.by)) then return end
 	rec.main, rec.note = rec.main:sub(1, 48), rec.note:sub(1, 120)
 	if Newer(rec, ns.g.members[name]) then ns.g.members[name] = rec; return true end
@@ -415,7 +432,7 @@ local function CleanSpec(sp)
 			local clean = {}
 			for t = 1, #names do clean[t] = math.max(0, math.min(Num(b[t]), 255)) end
 			local role = b[#names + 1]
-			clean[#names + 1] = VALID_ROLE[role] and role or ""
+			clean[#names + 1] = VALID_ROLE2[role] and role or ""
 			groups[i] = clean
 		elseif i == 1 or sp.g[2] ~= nil then
 			groups[i] = false

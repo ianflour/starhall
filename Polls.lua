@@ -140,6 +140,7 @@ end
 function Polls.RoleOf(name)
 	local m = ns.GetMember(name)
 	local role = m and m.role or ""
+	if role == ns.BANK then role = "" end -- not a raid role
 	if role == "" and ns.Chars and ns.Chars.SpecInfo then
 		local c = ns.GetChar(name)
 		local _, specRole = ns.Chars.SpecInfo(c and c.spec, c and c.spec and c.spec.a)

@@ -43,7 +43,7 @@ local MEMBERS = {
 	{ "Ulric Deepforge", "SHAMAN", 60, 3, "DAMAGER", "HEALER", "Orgrimmar", false },
 	{ "Vesper Moonshade", "MAGE", 60, 3, "DAMAGER", "", "Orgrimmar", false },
 	{ "Wren Tallgrass", "HUNTER", 54, 4, "DAMAGER", "", "Tanaris", false },
-	{ "Brynja Coinpurse", "WARLOCK", 41, 4, "", "", "Orgrimmar", false }, -- bank alt
+	{ "Brynja Coinpurse", "WARLOCK", 41, 4, "BANK", "", "Orgrimmar", false }, -- bank alt
 	{ "Aldric Lowbridge", "MAGE", 60, 4, "DAMAGER", "", "Orgrimmar", false }, -- alt
 }
 local ALTS = { ["Brynja Coinpurse"] = "Brynja Frostvale", ["Aldric Lowbridge"] = "Aldric Stonebrook" }

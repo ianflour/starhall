@@ -48,6 +48,7 @@ Comm.lua
 ForeverDB.lua
 Widgets.lua
 Roster.lua
+Bank.lua
 Characters.lua
 Auction.lua
 RecipeData.lua

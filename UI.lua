@@ -13,6 +13,7 @@ ns.UI = UI
 
 local SIDEBAR = 170 -- left guild panel, as wide as the Communities list
 local PAGE_WIDTH = 786
+local HEIGHT = 524
 local PORTRAIT = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend"
 local BLUEMENU = "Interface\\Common\\bluemenu-main"
 local GUILDFRAME = "Interface\\GuildFrame\\GuildFrame"
@@ -22,6 +23,7 @@ local TABS = {
 	{ label = L["Characters"], page = "Chars", icon = "Interface\\Icons\\INV_Helmet_03" },
 	{ label = L["Professions"], page = "Profs", icon = "Interface\\Icons\\Trade_BlackSmithing" },
 	{ label = L["Trade"], page = "Trade", icon = "Interface\\Icons\\INV_Misc_Bag_08" },
+	{ label = L["Bank"], page = "Bank", icon = "Interface\\Icons\\INV_Misc_Coin_02" },
 	{ label = L["Raid Prep"], page = "Prep", icon = "Interface\\Icons\\INV_Potion_62" },
 	{ label = L["Classes & Roles"], page = "Comp", icon = "Interface\\Icons\\INV_Misc_GroupNeedMore" },
 	{ label = L["Raids & Events"], page = "Events", icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01" },
@@ -61,7 +63,7 @@ ns.PaintTabard = PaintTabard -- the minimap button wears the tabard too
 function UI:Build()
 	if self.frame then return end
 	local f = CreateFrame("Frame", "StarhallFrame", UIParent, "ButtonFrameTemplate")
-	f:SetSize(SIDEBAR + PAGE_WIDTH, 524)
+	f:SetSize(SIDEBAR + PAGE_WIDTH, HEIGHT)
 	f:Hide()
 	-- Above HUD addons (quest trackers etc.); menus, popups and tooltips still draw on top.
 	f:SetFrameStrata("HIGH")
@@ -106,6 +108,8 @@ function UI:Build()
 	self.noGuild:SetPoint("CENTER")
 
 	self.pages, self.tabs = {}, {}
+	-- 20 px between the 32 px tabs, closer when that would run past the window's bottom.
+	local gap = math.min(20, math.floor((HEIGHT - 36 - 12 - #TABS * 32) / (#TABS - 1)))
 	for i, def in ipairs(TABS) do
 		local page = CreateFrame("Frame", nil, content)
 		page:SetAllPoints()
@@ -119,7 +123,7 @@ function UI:Build()
 		if i == 1 then
 			tab:SetPoint("TOPLEFT", f, "TOPRIGHT", 0, -36)
 		else
-			tab:SetPoint("TOPLEFT", self.tabs[i - 1], "BOTTOMLEFT", 0, -20)
+			tab:SetPoint("TOPLEFT", self.tabs[i - 1], "BOTTOMLEFT", 0, -gap)
 		end
 		tab:SetScript("OnClick", function(t)
 			PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)

@@ -57,6 +57,17 @@ T["Enable ForeverDB for quest and item details."] = "Activez ForeverDB pour les 
 T["ForeverDB could not be loaded ("] = "ForeverDB n'a pas pu être chargé ("
 T["Details are available out of combat."] = "Les détails sont disponibles hors combat."
 
+-- Bank characters
+T["Bank"] = "Banque"
+T["Bank character"] = "Personnage banque"
+T["Owner"] = "Propriétaire"
+T["No bank characters yet. Set a character's role to Bank on the Roster tab."] = "Aucun personnage banque pour l'instant. Donnez le rôle Banque à un personnage dans l'onglet Membres."
+T["Select a bank character."] = "Sélectionnez un personnage banque."
+T["Whisper owner"] = "Chuchoter au propriétaire"
+T["Edit in Roster"] = "Modifier dans Membres"
+T["Set the owner as the main character on the Roster tab."] = "Indiquez le propriétaire comme personnage principal dans l'onglet Membres."
+T["Bank characters: %d"] = "Personnages banque : %d"
+
 -- Roster
 T["Main"] = "Principal"
 T["Main character"] = "Personnage principal"

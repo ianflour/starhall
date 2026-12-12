@@ -726,7 +726,7 @@ function Events:RenderEvent()
 		local inv = data.demo and data.demo.invites[i] or C_Calendar.EventGetInvite(i)
 		if inv and Readable(inv) and inv.name then
 			local rec = ns.GetMember(ns.FullName(inv.name))
-			local role = rec and rec.role ~= "" and rec.role or nil
+			local role = rec and ns.ROLE_ATLAS[rec.role] and rec.role or nil -- raid roles only (not bank)
 			rows[#rows + 1] = { name = inv.name, class = inv.classFilename, status = inv.inviteStatus, role = role }
 			if inv.inviteStatus == 1 or inv.inviteStatus == 3 or inv.inviteStatus == 6 then
 				counts.yes = counts.yes + 1

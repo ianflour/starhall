@@ -40,8 +40,9 @@ function Comp:Members()
 		local rec = ns.GetMember(info.name)
 		local main = rec and rec.main or ""
 		local isAlt = main ~= "" and main:lower() ~= ns.Short(info.name):lower()
+		-- Bank characters don't raid: they have their own tab.
 		if info.class and (not f.online or info.online) and (not f.maxLevel or (info.level or 0) >= maxLevel)
-			and (not f.mains or not isAlt) then
+			and (not f.mains or not isAlt) and not (rec and rec.role == ns.BANK) then
 			-- The role set in the Roster tab wins; otherwise the active spec's role.
 			local role = rec and rec.role or ""
 			if role == "" then
