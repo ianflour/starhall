@@ -1,5 +1,14 @@
 # Starhall
 
+## 2.13.1
+
+- **Raid Prep, boss data after the Dec 16 nerfs:** Blizzard's Dec 16 hotfix weakened nearly every boss in Barrow Deeps and Hyjal Summit, and Onyxia. Every boss description now has the current numbers: Warcraft Logs from Dec 11-14 (talentsforever.com), lowered by the Dec 16 changes, which the game's own data confirms. For example, Crystal Breaker now does ~6,250 (was ~7,810), Dreamfall ~130-140 (was ~320-355), Vicious Bite ~5,900 (was ~9,841) and Boulder Toss is 60% weaker.
+- Timings, target counts and what kills raids most were updated as well. Tracker Stillwind no longer has Biting Chill, Lunar Mark hits 3 players, Well of Sorrow enrages at 5 minutes, and Kathris's Tortured Mind hits 5 players.
+- Fixes from Dec 17: healing Ala'ro now starts Elder Minderel's fight, and in Barrow Deeps, dead players can ask a Fallen Warden at the Winterspring entrance to take them to the Mount Hyjal one.
+- The game data now has the loot for Del'lynar, Ravus & Darlissa, Sonya and Umbrinoth, which makes the hidden boss Umbrinoth more likely to come.
+- Item sources updated from ForeverDB 2026.12.14.
+- The new texts are translated.
+
 ## 2.13.0
 
 - **Bank characters:** a new **Bank** role on the Roster tab, for the guild's bank alts. Set the owner as the character's main.
