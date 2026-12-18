@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.14.1
+
+- **Only raid and end-game attunements:** the Characters tab no longer tracks the dungeon keys for Upper Blackrock Spire, Scholomance and the City of Dalaran. It shows Onyxia's Lair, the Barrow Deeps Brooch of the Wardens and Tier 0.5.
+
 ## 2.14.0
 
 - **New attunements:** the Characters tab now also tracks the **Brooch of the Wardens**, which opens Vord'anaar Prison and the last Barrow Deeps bosses, and the dungeon keys for **Upper Blackrock Spire** (Seal of Ascension), **Scholomance** (Skeleton Key) and the **City of Dalaran** (Dalaran Sewer Key). A character counts as done when it has the item or has finished the quest that gives it.
