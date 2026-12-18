@@ -1,5 +1,13 @@
 # Starhall
 
+## 2.14.0
+
+- **New attunements:** the Characters tab now also tracks the **Brooch of the Wardens**, which opens Vord'anaar Prison and the last Barrow Deeps bosses, and the dungeon keys for **Upper Blackrock Spire** (Seal of Ascension), **Scholomance** (Skeleton Key) and the **City of Dalaran** (Dalaran Sewer Key). A character counts as done when it has the item or has finished the quest that gives it.
+- Each attunement's tooltip says how to get it. For the brooch: bosses 1-5 drop shards for a Corrupted Gemstone, which goes to Thera Duskwhisper in Winterspring with the Intricate Filigree (Honored with The Watchers).
+- Raid Prep for Barrow Deeps shows who has the brooch, the same way Onyxia's Lair shows who has the Drakefire Amulet.
+- The attunement column now has room for all six lights. Molten Core isn't open on Forever yet, so its attunement isn't listed.
+- The new texts are translated.
+
 ## 2.13.1
 
 - **Raid Prep, boss data after the Dec 16 nerfs:** Blizzard's Dec 16 hotfix weakened nearly every boss in Barrow Deeps and Hyjal Summit, and Onyxia. Every boss description now has the current numbers: Warcraft Logs from Dec 11-14 (talentsforever.com), lowered by the Dec 16 changes, which the game's own data confirms. For example, Crystal Breaker now does ~6,250 (was ~7,810), Dreamfall ~130-140 (was ~320-355), Vicious Bite ~5,900 (was ~9,841) and Boulder Toss is 60% weaker.

@@ -221,7 +221,7 @@ end
 -- guessed: "?" marks the unconfirmed.
 Prep.RAIDS = {
 	{
-		key = "BARROW", name = "Barrow Deeps", mapID = 3052, size = 10,
+		key = "BARROW", name = "Barrow Deeps", mapID = 3052, size = 10, attune = "BWD",
 		biome = "Cavernous / Underground · Stronghold (possibly Haunted)",
 		picture = { file = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BarrowDeepsHome", w = 512, h = 256, cover = true, addon = "ForeverDungeonJournal" },
 		quests = {

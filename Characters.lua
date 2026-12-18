@@ -14,6 +14,11 @@ ns.Pages.Chars = Chars
 -- Attunements. Source: Blizzard's "WoW Forever Raid Overview" (Oct 20, 2026):
 -- Barrow Deeps (10) and Hyjal Summit (20) have no attunement; Onyxia's Lair (40)
 -- needs the Drakefire Amulet in your bags, earned via a faction-specific chain.
+-- Dungeon keys and the Barrow Deeps prison brooch (Dec 2026 guides, bald.gg and
+-- tkgaming.gg; item and quest IDs from the client's tables and QuestieDB): the Brooch
+-- of the Wardens opens Vord'anaar Prison (the last Barrow Deeps bosses); the Seal of
+-- Ascension, Skeleton Key and Dalaran Sewer Key open UBRS, Scholomance and Dalaran.
+-- Molten Core isn't open on Forever yet, so its attunement isn't listed.
 --
 -- A character counts as attuned if ANY item is owned (bags/bank) or ANY final quest
 -- is completed. `quests` are the final quests of each faction's chain; ForeverDB
@@ -66,6 +71,36 @@ ns.ATTUNEMENTS = {
 		-- %s: the first item's name, from the game by item ID.
 		note = "Every raid member needs %s in their bags (it does not need to be equipped).",
 		noteFallback = "Drakefire Amulet",
+	},
+	{
+		key = "BWD", short = "Brooch", name = L["Vord'anaar Prison (Barrow Deeps)"], raid = true,
+		items = { 277136 },         -- Brooch of the Wardens
+		quests = { 96265, 96266 },  -- "Secret of the Barrow Deeps" (started by the Corrupted Gemstone)
+		note = "%s opens Vord'anaar Prison with the last Barrow Deeps bosses. Bosses 1-5 drop shards for a Corrupted Gemstone: bring it to Thera Duskwhisper (Winterspring) with the Intricate Filigree, sold at Honored with The Watchers.",
+		noteFallback = "Brooch of the Wardens",
+	},
+	{
+		key = "UBRS", short = "UBRS", name = L["Upper Blackrock Spire"],
+		items = { 12344 },          -- Seal of Ascension
+		quests = { 4743 },          -- "Seal of Ascension" (forged on Emberstrife)
+		note = "One player in the group needs %s to open the dungeon.",
+		noteFallback = "Seal of Ascension",
+	},
+	{
+		key = "SCHOLO", short = "Scholo", name = L["Scholomance"],
+		items = { 13704 },          -- Skeleton Key
+		quests = { 5505, 5511 },    -- "The Key to Scholomance" (Alliance / Horde)
+		mapID = 289,
+		note = "One player in the group needs %s to open the dungeon.",
+		noteFallback = "Skeleton Key",
+	},
+	{
+		key = "DAL", short = "Dal", name = L["City of Dalaran"],
+		items = { 277507 },         -- Dalaran Sewer Key
+		quests = { 92458, 96984 },  -- "Heart of Disruption" (Alliance / Horde)
+		mapID = 2959,
+		note = "One player in the group needs %s to open the dungeon.",
+		noteFallback = "Dalaran Sewer Key",
 	},
 	{
 		key = "T05", short = "T0.5", name = L["Tier 0.5 (Dungeon Set 2)"],
@@ -592,9 +627,9 @@ end
 -- One light per attunement in the list (the game's own indicator icons):
 -- green = done, yellow = in progress, red = not started.
 local LIGHT = {
-	done = [[|TInterface\COMMON\Indicator-Green:14:14|t]],
-	progress = [[|TInterface\COMMON\Indicator-Yellow:14:14|t]],
-	none = [[|TInterface\COMMON\Indicator-Red:14:14|t]],
+	done = [[|TInterface\COMMON\Indicator-Green:12:12|t]],
+	progress = [[|TInterface\COMMON\Indicator-Yellow:12:12|t]],
+	none = [[|TInterface\COMMON\Indicator-Red:12:12|t]],
 }
 local function AttState(c, a)
 	if HasAtt(c, a.key) then return "done" end
@@ -721,12 +756,12 @@ end
 -- Page
 ---------------------------------------------------------------------------
 local COLS = {
-	{ key = "name", label = NAME or "Name", width = 132 },
+	{ key = "name", label = NAME or "Name", width = 118 },
 	{ key = "level", label = LEVEL_ABBR or "Lvl", width = 28, justify = "CENTER" },
 	{ key = "ilvl", label = "iLvl", width = 34, justify = "CENTER" },
 	{ key = "gs", label = "GS", width = 40, justify = "CENTER" },
-	{ key = "spec", label = L["Spec"], width = 136 },
-	{ key = "att", label = L["Attunements"], width = 70, justify = "CENTER" },
+	{ key = "spec", label = L["Spec"], width = 124 },
+	{ key = "att", label = L["Attunements"], width = 96, justify = "CENTER" },
 }
 local GETTERS = {
 	name = function(d) return d.short end,
