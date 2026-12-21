@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.15.0
+
+- **PvP rank on the Characters tab:** a new Rank column shows each guild member's honor rank (badge and number), and the detail panel names it ("Knight-Captain (Rank 8)"). Members with Starhall share their own rank with their character data. For members without it, the rank is the one you last saw on them as your target, under your mouse or in your group, shown in grey with when you saw it. The game doesn't tell addons the rank of anyone else.
+
 ## 2.14.1
 
 - **Only raid and end-game attunements:** the Characters tab no longer tracks the dungeon keys for Upper Blackrock Spire, Scholomance and the City of Dalaran. It shows Onyxia's Lair, the Barrow Deeps Brooch of the Wardens and Tier 0.5.

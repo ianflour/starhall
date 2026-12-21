@@ -413,9 +413,62 @@ function Chars.MyBossNames(instanceID)
 	end
 end
 
+-- Honor rank ---------------------------------------------------------------
+-- The game shows an addon the rank of the players it can see (you, your target, the one under the
+-- mouse, your group). Members with Starhall share their own; for the others the rank seen last is kept.
+local function RankOf(unit)
+	if not (UnitPVPRank and GetPVPRankInfo and UnitExists(unit)) then return nil end
+	local ok, id = pcall(UnitPVPRank, unit)
+	if not ok or type(id) ~= "number" then return nil end
+	local _, number = GetPVPRankInfo(id, unit)
+	number = tonumber(number) or 0
+	return (number >= 0 and number <= 14) and math.floor(number) or 0
+end
+Chars.RankOf = RankOf -- tests
+
+function Chars.RankName(number)
+	if not (number and number > 0) then return nil end
+	if GetPVPRankInfo then
+		local ok, name = pcall(GetPVPRankInfo, number + 4, "player") -- rank ids 5-18 are ranks 1-14
+		if ok and type(name) == "string" and name ~= "" then return name end
+	end
+	return (L["Rank %d"]):format(number)
+end
+
+function Chars.RankIcon(number, size)
+	if not (number and number > 0) then return "" end
+	return ("|TInterface\\PvPRankBadges\\PvPRank%02d:%d:%d|t"):format(number, size or 14, size or 14)
+end
+
+-- A member's rank and where it comes from: their own addon (exact, any age) or last seen up close.
+function Chars.Rank(name, c)
+	if c and c.pvp ~= nil and c.by == name then return c.pvp, c.u, false end
+	local seen = ns.g and ns.g.seenPvp and ns.g.seenPvp[name]
+	if seen then return seen[1], seen[2], true end
+	return nil
+end
+
+local function SeeRank(unit)
+	if not (ns.g and UnitIsPlayer(unit) and UnitIsInMyGuild and UnitIsInMyGuild(unit)) then return end
+	if UnitIsUnit(unit, "player") then return end
+	local name, realm = UnitName(unit)
+	if not name then return end
+	local full = ns.FullName((realm and realm ~= "") and (name .. "-" .. realm) or name)
+	if not full then return end
+	local c = ns.g.chars[full]
+	if c and c.pvp ~= nil then return end -- they share it themselves
+	local rank = RankOf(unit)
+	if rank == nil then return end
+	local seen = ns.g.seenPvp[full]
+	if seen and seen[1] == rank and ns.Now() - seen[2] < 300 then return end
+	ns.g.seenPvp[full] = { rank, ns.Now() }
+	ns.Fire("DATA")
+end
+Chars.SeeRank = SeeRank -- tests
+
 local function Fingerprint(c)
 	---@type (string|number)[]
-	local parts = { c.level, c.ilvl, c.gs or 0 }
+	local parts = { c.level, c.ilvl, c.gs or 0, "p" .. (c.pvp or 0) }
 	for _, p in ipairs(c.profs) do parts[#parts + 1] = p[1] .. p[2] .. "/" .. p[3] end
 	for _, k in ipairs(c.att) do parts[#parts + 1] = k end
 	for k, p in pairs(c.prog or {}) do
@@ -456,7 +509,7 @@ function Chars.Broadcast(force)
 	local cur = ns.g.chars[me]
 	local all = force or dirty.all or not cur or cur.by ~= me
 	local function Need(section) return all or dirty[section] end
-	local snap = { level = UnitLevel("player"), ilvl = ItemLevel(), u = ns.Now(), by = me }
+	local snap = { level = UnitLevel("player"), ilvl = ItemLevel(), u = ns.Now(), by = me, pvp = RankOf("player") or 0 }
 	if Need("att") then
 		snap.att, snap.prog = CollectAttunements()
 		snap.rq = ns.Prep.CollectQuests() -- Raid Prep quests done
@@ -520,13 +573,21 @@ function Chars.Init()
 	for _, e in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "SKILL_LINES_CHANGED", "PLAYER_LEVEL_UP", "QUEST_TURNED_IN",
 		"BAG_UPDATE_DELAYED", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_LOG_UPDATE",
 		"TRAIT_CONFIG_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_TALENT_UPDATE",
-		"UPDATE_INSTANCE_INFO", "BOSS_KILL", "UPDATE_FACTION" }) do
+		"UPDATE_INSTANCE_INFO", "BOSS_KILL", "UPDATE_FACTION", "PLAYER_PVP_RANK_CHANGED",
+		"PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "GROUP_ROSTER_UPDATE" }) do
 		pcall(f.RegisterEvent, f, e) -- tolerate events a client build doesn't have
 	end
 	f:RegisterEvent("PLAYER_REGEN_ENABLED")
 	if RequestRaidInfo then RequestRaidInfo() end -- my raid IDs, for the guild overview
 	f:SetScript("OnEvent", function(_, event)
-		if event == "BOSS_KILL" then
+		if event == "PLAYER_TARGET_CHANGED" then SeeRank("target")
+		elseif event == "UPDATE_MOUSEOVER_UNIT" then SeeRank("mouseover")
+		elseif event == "GROUP_ROSTER_UPDATE" then
+			if not InCombatLockdown() then
+				local prefix, count = IsInRaid() and "raid" or "party", IsInRaid() and GetNumGroupMembers() or GetNumSubgroupMembers()
+				for i = 1, count do SeeRank(prefix .. i) end
+			end
+		elseif event == "BOSS_KILL" then
 			if RequestRaidInfo then RequestRaidInfo() end -- the new kill arrives with UPDATE_INSTANCE_INFO
 		elseif event ~= "PLAYER_REGEN_ENABLED" then Schedule(SECTION_OF[event])
 		elseif afterCombat then afterCombat = false; Schedule() end
@@ -732,11 +793,12 @@ end
 -- Page
 ---------------------------------------------------------------------------
 local COLS = {
-	{ key = "name", label = NAME or "Name", width = 132 },
+	{ key = "name", label = NAME or "Name", width = 122 },
 	{ key = "level", label = LEVEL_ABBR or "Lvl", width = 28, justify = "CENTER" },
 	{ key = "ilvl", label = "iLvl", width = 34, justify = "CENTER" },
 	{ key = "gs", label = "GS", width = 40, justify = "CENTER" },
-	{ key = "spec", label = L["Spec"], width = 136 },
+	{ key = "pvp", label = L["Rank"], width = 40, justify = "CENTER" },
+	{ key = "spec", label = L["Spec"], width = 106 },
 	{ key = "att", label = L["Attunements"], width = 70, justify = "CENTER" },
 }
 local GETTERS = {
@@ -744,6 +806,7 @@ local GETTERS = {
 	level = function(d) return d.level end,
 	ilvl = function(d) return d.c and d.c.ilvl or -1 end,
 	gs = function(d) return d.c and d.c.gs or -1 end,
+	pvp = function(d) return Chars.Rank(d.name, d.c) or -1 end,
 	spec = function(d)
 		local sp = d.c and d.c.spec
 		local name, role = SpecInfo(sp, sp and sp.a)
@@ -882,6 +945,13 @@ function Chars:InitRow(row, data)
 		f.spec:SetText(GRAY_FONT_COLOR:WrapTextInColorCode(L["No addon data"]))
 		f.att:SetText("")
 	end
+	local rank, _, seen = Chars.Rank(data.name, c)
+	if rank and rank > 0 then
+		local text = Chars.RankIcon(rank, 13) .. " " .. rank
+		f.pvp:SetText(seen and GRAY_FONT_COLOR:WrapTextInColorCode(text) or text)
+	else
+		f.pvp:SetText(rank == 0 and GRAY_FONT_COLOR:WrapTextInColorCode("-") or "")
+	end
 	row.Stripe:SetShown(data.idx % 2 == 0)
 	row.Selected:SetShown(data.name == self.selected)
 	row:SetScript("OnClick", function() self.selected = data.name; self:Refresh() end)
@@ -900,7 +970,15 @@ function Chars:RefreshDetail()
 	d.name:SetText(ns.ColoredName(name))
 	local class = info.class and (LOCALIZED_CLASS_NAMES_MALE[info.class] or info.class) or ""
 	d.sub:SetText((L["Level %d %s"]):format(c and c.level or info.level or 0, class))
-	d.gear:SetText(c and (L["Item level %d   GearScore %d"]):format(c.ilvl or 0, c.gs or 0) or "")
+	local rank, at, seen = Chars.Rank(name, c)
+	local rankText = ""
+	if rank then
+		rankText = rank > 0 and (Chars.RankIcon(rank, 14) .. " " .. Chars.RankName(rank) .. (" (%s %d)"):format(L["Rank"], rank))
+			or L["No PvP rank"]
+		if seen then rankText = rankText .. GRAY_FONT_COLOR:WrapTextInColorCode("  " .. L["seen "] .. Ago(at)) end
+	end
+	d.gear:SetText((c and (L["Item level %d   GearScore %d"]):format(c.ilvl or 0, c.gs or 0) or "")
+		.. ((c and rankText ~= "") and "   " or "") .. rankText)
 	d.updated:SetText(c and (L["Updated "] .. Ago(c.u)) or L["No data shared yet (addon not installed?)."])
 
 	local sp = c and c.spec

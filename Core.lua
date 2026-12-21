@@ -364,6 +364,7 @@ function ns.LoadGuild()
 	store.debts = store.debts or {}
 	store.requests = store.requests or {}
 	store.trades = store.trades or {}
+	store.seenPvp = store.seenPvp or {} -- honor ranks of members without the addon, as last seen up close (not synced)
 	ns.db.guilds[key] = store
 	ns.g, ns.gKey = store, key
 	ns.PurgeOld()
@@ -544,6 +545,8 @@ local function CleanChar(rec)
 	rec.lock = CleanLocks(rec.lock)
 	rec.rq = CleanQuests(rec.rq)
 	rec.rep = CleanReps(rec.rep)
+	local pvp = math.floor(Num(rec.pvp))
+	rec.pvp = (pvp >= 0 and pvp <= 14) and pvp or 0 -- clients before 2.15 send none
 	return rec
 end
 
