@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.15.1
+
+- **Recipe sources from ForeverDB 2026.12.23:** updated drop chances (the Flask of Chromatic Resistance recipe now drops from Gyth 5.3% of the time, up from 3%) and new sources for some Raid Prep items.
+
 ## 2.15.0
 
 - **PvP rank on the Characters tab:** a new Rank column shows each guild member's honor rank (badge and number), and the detail panel names it ("Knight-Captain (Rank 8)"). Members with Starhall share their own rank with their character data. For members without it, the rank is the one you last saw on them as your target, under your mouse or in your group, shown in grey with when you saw it. The game doesn't tell addons the rank of anyone else.
