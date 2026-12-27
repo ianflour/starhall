@@ -419,8 +419,9 @@ end
 local function RankOf(unit)
 	if not (UnitPVPRank and GetPVPRankInfo and UnitExists(unit)) then return nil end
 	local ok, id = pcall(UnitPVPRank, unit)
-	if not ok or type(id) ~= "number" then return nil end
+	if not ok or type(id) ~= "number" or not readable(id) then return nil end
 	local _, number = GetPVPRankInfo(id, unit)
+	if number ~= nil and not readable(number) then return nil end
 	number = tonumber(number) or 0
 	return (number >= 0 and number <= 14) and math.floor(number) or 0
 end
@@ -452,7 +453,9 @@ local function SeeRank(unit)
 	if not (ns.g and UnitIsPlayer(unit) and UnitIsInMyGuild and UnitIsInMyGuild(unit)) then return end
 	if UnitIsUnit(unit, "player") then return end
 	local name, realm = UnitName(unit)
-	if not name then return end
+	-- Mouseover and group units can give secret names in instances: skip those.
+	if not (name and readable(name)) then return end
+	if realm ~= nil and not readable(realm) then realm = nil end
 	local full = ns.FullName((realm and realm ~= "") and (name .. "-" .. realm) or name)
 	if not full then return end
 	local c = ns.g.chars[full]

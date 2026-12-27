@@ -1,5 +1,14 @@
 # Starhall
 
+## 2.15.2
+
+- **Raid Prep, the last Barrow Deeps bosses:** Del'lynar Songwood, Ravus & Darlissa, Sonya Darkhallow and Umbrinoth have been killed now, and their descriptions use numbers from the kill logs (talentsforever.com, Dec 17-19) instead of game data. For example, Ravish does ~7,450 before armor, the Arcane Orb hits each of its 3 blockers for ~930, and Sonya's Shadow Barrage does ~3,500. Sonya is the hardest (80% of pulls wipe); her spirits' Shadow Sphere is 25% weaker since Dec 21.
+- **Umbrinoth** is the hidden 9th boss: bring Sonya back to life after her kill to fight him. His description now covers Rain of Chaos, the shared Infernal Slash, the portals at 80/60/40/20% and what to do about them.
+- Sonya's encounter is now called "Sonya Darkhallow" in the game; since Dec 18 everyone in the kill can loot the Cache of the Wardens.
+- Recipe and item sources updated from ForeverDB 2026.12.27 (new drop sources for the Winterspring Blackmaw and Deepscar recipes, and updated drop chances).
+- **Fix:** an error when mousing over a guild member whose name the game keeps hidden (in instances) while Starhall looks up their PvP rank.
+- The new texts are translated.
+
 ## 2.15.1
 
 - **Recipe sources from ForeverDB 2026.12.23:** updated drop chances (the Flask of Chromatic Resistance recipe now drops from Gyth 5.3% of the time, up from 3%) and new sources for some Raid Prep items.
