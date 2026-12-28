@@ -1032,3 +1032,5 @@ T["Fire resistance: Fire Resistance Aura"] = "火焰抗性：火焰抗性光环�
 T["and Totem, Gift of the Wild, Fire Ward;"] = "图腾、野性赐福、防护火焰结界；"
 T["the amulet adds 15 when worn."] = "佩戴护符额外+15。"
 T["Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions. Blizzard: tuned up and much tougher than before; all three phases are fire attacks, Deep Breath cleaned up. Dec 16 hotfix: Onyxia 33% less health, her Lair Guards and whelps 30% less. The game files hold a hidden 10 min enrage timer. Datamined: Summon Lair Guard, probably the Onyxian Lair Guards (Blast Nova and Ignite Weapon: fire damage around them)."] = "第一阶段：坦克与火焰吐息。第二阶段：升空，火球与雏龙。第三阶段：深呼吸、低沉咆哮（恐惧）、熔岩喷发。暴雪：已加强，比以前难得多；三个阶段都是火焰攻击，深呼吸经过修整。12月16日热修复：Onyxia生命值降低33%，巢穴守卫和雏龙降低30%。游戏文件中有一个隐藏的10分钟狂暴计时器。数据挖掘：Summon Lair Guard，可能是Onyxian Lair Guards（Blast Nova和Ignite Weapon：周围的火焰伤害）。"
+T["All recipes"] = "所有配方"
+T["Select a character to see their recipes."] = "选择一个角色，查看其配方。"

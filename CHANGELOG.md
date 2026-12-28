@@ -1,5 +1,13 @@
 # Starhall
 
+## 2.16.0
+
+- **Professions, all recipes:** the tab now opens on "All recipes": every recipe a guild character has learned, in every profession and at every skill level, grouped by profession (open and close the groups like the categories). Search by name, filter by profession, or by "Learned by me", "Missing for me" and one character. The raid list is still there as "Raid recipes", and the tab remembers which view you used.
+- A character's recipes are read when they open the profession window with Starhall 2.16 or newer; recipes learned later from a trainer or a recipe item are added right away. Until then their raid recipes still show.
+- In the Crafters view, a character's panel lists all their recipes by profession, and the Recipes column counts all of them.
+- Works with older Starhall versions in the guild: they keep seeing the raid recipes as before.
+- The new texts are translated.
+
 ## 2.15.2
 
 - **Raid Prep, the last Barrow Deeps bosses:** Del'lynar Songwood, Ravus & Darlissa, Sonya Darkhallow and Umbrinoth have been killed now, and their descriptions use numbers from the kill logs (talentsforever.com, Dec 17-19) instead of game data. For example, Ravish does ~7,450 before armor, the Arcane Orb hits each of its 3 blockers for ~930, and Sonya's Shadow Barrage does ~3,500. Sonya is the hardest (80% of pulls wipe); her spirits' Shadow Sphere is 25% weaker since Dec 21.

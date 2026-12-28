@@ -449,9 +449,14 @@ local function CleanRecipes(list)
 	local out = {}
 	for _, r in ipairs(list) do
 		if type(r) == "table" and type(r[1]) == "number" then
-			local clean = { r[1], r[2] == true }
-			for i = 3, math.min(#r, 302) do
-				if type(r[i]) == "number" then clean[#clean + 1] = r[i] end
+			-- 2.16+ sends every learned recipe (a 0 first: the full list), older clients raid ones.
+			local clean, seen = { r[1], r[2] == true }, {}
+			for i = 3, math.min(#r, 503) do
+				local id = r[i]
+				if type(id) == "number" and id >= 0 and id < 2147483648 and id % 1 == 0 and not seen[id] then
+					seen[id] = true
+					clean[#clean + 1] = id
+				end
 			end
 			out[#out + 1] = clean
 		end

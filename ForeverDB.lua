@@ -107,6 +107,14 @@ function FDB.Item(id)
 	return ns.ItemName(id) or it[1], it[2], it[3]
 end
 
+-- Item a recipe (spell) makes, for recipes outside Starhall's catalogue. nil for enchants.
+function FDB.CraftedItem(spell)
+	return Lookup("sm", spell, function(db)
+		local v = db.smake and db.smake[spell]
+		return type(v) == "number" and v or nil
+	end)
+end
+
 -- Whether a quest is available to the player's race (qx field 1 = races mask, 0/nil = all).
 function FDB.QuestForMe(id)
 	local db = FDB.Get()

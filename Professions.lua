@@ -2,13 +2,14 @@ local _, ns = ...
 local W = ns.W
 local L = ns.L
 
--- Professions tab: who in the guild can craft the raid-relevant recipes (legendary
--- components, epic gear, raid consumables and enchants), plus everyone's professions.
+-- Professions tab: every recipe the guild's characters have learned (all professions and
+-- skill levels), the raid-relevant catalogue (legendary components, epic gear, raid
+-- consumables and enchants) as its own view, plus everyone's professions.
 --
 -- Which recipes a character knows is read from their own profession windows: the game
 -- only lists learned recipes while a profession window is open. Each character keeps
 -- its last scan (SavedVariables) and syncs the result. Between scans, IsPlayerSpell
--- picks up recipes learned since then.
+-- picks up raid recipes learned since then.
 local R = {}
 ns.Recipes = R
 
@@ -61,6 +62,22 @@ end
 R.byID, R.byLine = byID, byLine
 
 local function Readable(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) end
+
+-- A recipe outside the catalogue gets a small record the first time it is shown:
+-- { id, line, en } (no category or skill; the crafted item is looked up on demand).
+local others = {}
+function R.Get(id, line)
+	if type(id) ~= "number" then return nil end
+	local r = byID[id]
+	if r then return r end
+	r = others[id]
+	if not r then
+		if not line then return nil end
+		r = { id = id, line = line, en = "#" .. id }
+		others[id] = r
+	end
+	return r
+end
 
 local names = {}
 function R.Name(r)
@@ -133,24 +150,37 @@ end
 
 local function Known(id) return ns.KnowsSpell(id) end
 
--- For the character snapshot: { { line, fully scanned, id, ... }, ... } for each of the
--- player's professions that has raid recipes.
+local MAX_IDS = 500 -- per profession
+
+-- For the character snapshot: { { line, scanned, 0?, id, ... }, ... } for each of the
+-- player's professions. A 0 before the IDs (2.16+) says the list holds every learned recipe
+-- of that profession; without it only raid recipes were read. Raid recipes come first:
+-- clients before 2.16 keep the first 300 IDs and show only the raid ones.
 function R.Collect(profs)
 	local scans, out, current = Scans(), {}, {}
 	for _, p in ipairs(profs) do
 		local line = R.LineOf(p)
-		if line and byLine[line] and not current[line] then
+		if line and R.PROFESSIONS[line] and not current[line] then
 			current[line] = true
-			local scan, ids, have = scans[line], {}, {}
+			local scan, raid, rest, have = scans[line], {}, {}, {}
 			for _, id in ipairs(scan or {}) do
-				if byID[id] then ids[#ids + 1] = id; have[id] = true end
+				if id ~= 0 and not have[id] then
+					have[id] = true
+					if byID[id] then raid[#raid + 1] = id else rest[#rest + 1] = id end
+				end
 			end
-			for _, r in ipairs(byLine[line]) do -- learned since the last scan
-				if not have[r.id] and Known(r.id) then ids[#ids + 1] = r.id end
+			for _, r in ipairs(byLine[line] or {}) do -- learned since the last scan
+				if not have[r.id] and Known(r.id) then raid[#raid + 1] = r.id end
 			end
-			table.sort(ids)
+			table.sort(raid)
+			table.sort(rest)
 			local entry = { line, scan ~= nil }
-			for _, id in ipairs(ids) do entry[#entry + 1] = id end
+			if scan and scan[1] == 0 then entry[3] = 0 end
+			for _, id in ipairs(raid) do entry[#entry + 1] = id end
+			for _, id in ipairs(rest) do
+				if #entry >= MAX_IDS + 3 then break end
+				entry[#entry + 1] = id
+			end
 			out[#out + 1] = entry
 		end
 	end
@@ -160,7 +190,17 @@ function R.Collect(profs)
 	return out
 end
 
--- Profession window open: record which raid recipes of that profession are learned.
+-- The profession a recipe belongs to, from the game (parent line first). nil when unknown.
+local function GameLine(T, id)
+	if not T.GetTradeSkillLineForRecipe then return nil end
+	local ok, line, _, parent = pcall(T.GetTradeSkillLineForRecipe, id)
+	if not ok then return nil end
+	if Readable(parent) and R.PROFESSIONS[parent] then return parent end
+	if Readable(line) and R.PROFESSIONS[line] then return line end
+end
+
+-- Profession window open: record every learned recipe of that profession (and raid
+-- recipes of other professions the window happens to list).
 local function Scan()
 	local T = C_TradeSkillUI
 	if not (ns.g and T and T.GetAllRecipeIDs and T.GetRecipeInfo) or InCombatLockdown() then return end
@@ -171,29 +211,45 @@ local function Scan()
 	end
 	local ids = T.GetAllRecipeIDs()
 	if type(ids) ~= "table" or #ids == 0 then return end
-	local inWindow, lines = {}, {}
+	local window = GameLine(T, ids[1]) -- recipes outside the catalogue belong to it
+	local known = {}
+	if window then known[window] = {} end
 	for _, id in ipairs(ids) do
-		inWindow[id] = true
-		if byID[id] then lines[byID[id].line] = true end
-	end
-	if T.GetTradeSkillLineForRecipe then
-		local line, _, parent = T.GetTradeSkillLineForRecipe(ids[1])
-		if byLine[line] then lines[line] = true end
-		if byLine[parent] then lines[parent] = true end
+		local r = byID[id]
+		local line = r and r.line or window
+		if line then
+			known[line] = known[line] or {}
+			local info = T.GetRecipeInfo(id)
+			if info and Readable(info.learned) and info.learned then table.insert(known[line], id) end
+		end
 	end
 	local scans, changed = Scans(), false
-	for line in pairs(lines) do
-		local known = {}
-		for _, r in ipairs(byLine[line]) do
-			local info = inWindow[r.id] and T.GetRecipeInfo(r.id)
-			if info and info.learned then known[#known + 1] = r.id end
-		end
-		table.sort(known)
-		if not scans[line] or table.concat(scans[line], ",") ~= table.concat(known, ",") then
-			scans[line], changed = known, true
+	for line, list in pairs(known) do
+		table.sort(list)
+		if line == window then table.insert(list, 1, 0) end -- the full list
+		while #list > MAX_IDS + 1 do table.remove(list) end
+		local old = scans[line]
+		-- A raid-only look at another profession doesn't replace its full list.
+		if line ~= window and old and old[1] == 0 then list = nil end
+		if list and (not old or table.concat(old, ",") ~= table.concat(list, ",")) then
+			scans[line], changed = list, true
 		end
 	end
 	if changed then ns.Chars.RequestUpdate() end
+end
+
+-- A recipe learned with the profession window closed (trainer, recipe item): added to
+-- that profession's full list if there is one.
+local function Learned(id)
+	if type(id) ~= "number" or byID[id] then return false end
+	local T = C_TradeSkillUI
+	local line = T and GameLine(T, id)
+	local scan = line and ns.db.recipeScan and ns.db.recipeScan[ns.Me()] and ns.db.recipeScan[ns.Me()][line]
+	if not (scan and scan[1] == 0) then return false end
+	for _, have in ipairs(scan) do if have == id then return false end end
+	scan[#scan + 1] = id
+	table.sort(scan)
+	return true
 end
 
 function R.Init()
@@ -203,7 +259,7 @@ function R.Init()
 	end
 	f:SetScript("OnEvent", function(_, event, id)
 		if event == "NEW_RECIPE_LEARNED" then
-			if byID[id] then ns.Chars.RequestUpdate() end -- IsPlayerSpell sees it now
+			if byID[id] or Learned(id) then ns.Chars.RequestUpdate() end -- IsPlayerSpell sees raid ones now
 			if not (C_TradeSkillUI and C_TradeSkillUI.IsTradeSkillReady and C_TradeSkillUI.IsTradeSkillReady()) then return end
 		end
 		if pending then return end -- the list fires many updates while it fills
@@ -216,31 +272,41 @@ R.Scan = Scan -- tests
 ---------------------------------------------------------------------------
 -- Guild index: who knows what (rebuilt when the tab refreshes)
 ---------------------------------------------------------------------------
--- crafters[id] = { names }, scanned[name][line] = true when fully read,
--- withProf[line] = { names } (members with that profession, from any addon user)
+-- crafters[id] = { names } (every recipe), lineOf[id] = profession, scanned[name][line] = true
+-- when its raid recipes were read, full[name][line] = true when all its recipes were (2.16+),
+-- withProf[line] = { names } (members with that profession, from any addon user),
+-- counts[name] = raid recipes, countsAll[name] = all recipes
 local function BuildIndex()
 	local crafters, scanned, withProf, counts = {}, {}, {}, {}
+	local full, countsAll, lineOf = {}, {}, {}
 	for name, c in pairs(ns.g.chars) do
 		if ns.roster[name] then
 			for _, p in ipairs(c.profs or {}) do
 				local line = R.LineOf(p)
 				if line then withProf[line] = withProf[line] or {}; table.insert(withProf[line], name) end
 			end
-			local n = 0
+			local n, total, seen = 0, 0, {}
 			for _, e in ipairs(c.rcp or {}) do
 				if e[2] then scanned[name] = scanned[name] or {}; scanned[name][e[1]] = true end
+				if e[3] == 0 then full[name] = full[name] or {}; full[name][e[1]] = true end
+				local known = R.PROFESSIONS[e[1]] ~= nil
 				for i = 3, #e do
-					if byID[e[i]] then
-						crafters[e[i]] = crafters[e[i]] or {}
-						table.insert(crafters[e[i]], name)
-						n = n + 1
+					local id = e[i]
+					if id ~= 0 and not seen[id] and (byID[id] or known) then
+						seen[id] = true
+						crafters[id] = crafters[id] or {}
+						table.insert(crafters[id], name)
+						lineOf[id] = byID[id] and byID[id].line or lineOf[id] or e[1]
+						total = total + 1
+						if byID[id] then n = n + 1 end
 					end
 				end
 			end
-			counts[name] = n
+			counts[name], countsAll[name] = n, total
 		end
 	end
-	return { crafters = crafters, scanned = scanned, withProf = withProf, counts = counts }
+	return { crafters = crafters, scanned = scanned, full = full, withProf = withProf, counts = counts,
+		countsAll = countsAll, lineOf = lineOf }
 end
 R.BuildIndex = BuildIndex
 
@@ -265,7 +331,8 @@ end
 ---------------------------------------------------------------------------
 -- Page
 ---------------------------------------------------------------------------
-local Profs = { view = "recipes", sort = { key = "name", asc = true } }
+-- view: "all" (every recipe known in the guild), "recipes" (raid catalogue) or "crafters".
+local Profs = { view = "all", sort = { key = "name", asc = true } }
 ns.Pages = ns.Pages or {}
 ns.Pages.Profs = Profs
 
@@ -354,12 +421,20 @@ end
 
 function Profs:Build(page)
 	self.page = page
+	local saved = ns.db and ns.db.profsView
+	if saved == "all" or saved == "recipes" or saved == "crafters" then self.view = saved end
 
 	local view = W.Dropdown(page, 120)
 	view:SetPoint("TOPLEFT", 8, -30)
 	view:SetupMenu(function(_, root)
 		local function Is(v) return self.view == v end
-		local function Set(v) self.view = v; self.selected = nil; self:Refresh() end
+		local function Set(v)
+			self.view, self.selected = v, nil
+			if v == "all" and self.learn == "nobody" then self.learn = nil end
+			if ns.db then ns.db.profsView = v end
+			self:Refresh()
+		end
+		root:CreateRadio(L["All recipes"], Is, Set, "all")
 		root:CreateRadio(L["Raid recipes"], Is, Set, "recipes")
 		root:CreateRadio(L["Crafters"], Is, Set, "crafters")
 	end)
@@ -382,6 +457,8 @@ function Profs:Build(page)
 		for _, line in ipairs(lines) do root:CreateRadio(R.ProfIcon(line) .. " " .. R.ProfName(line), Is, Set, line) end
 	end)
 
+	self.profDropdown = prof
+
 	local cat = W.Dropdown(page, 125)
 	cat:SetPoint("LEFT", prof, "RIGHT", 8, 0)
 	cat:SetupMenu(function(_, root)
@@ -401,17 +478,19 @@ function Profs:Build(page)
 		root:CreateRadio(L["Learned and missing"], Is, Set, nil)
 		root:CreateRadio(L["Learned by me"], Is, Set, "mine")
 		root:CreateRadio(L["Missing for me"], Is, Set, "missing")
-		root:CreateRadio(L["Nobody in the guild"], Is, Set, "nobody")
-		-- One guild character's recipes: everyone who has shared raid recipes.
+		-- Every recipe in the "all" view is known by someone.
+		if self.view ~= "all" then root:CreateRadio(L["Nobody in the guild"], Is, Set, "nobody") end
+		-- One guild character's recipes: everyone who has shared recipes.
 		local who = root:CreateButton(L["Learned by ..."])
 		local index = self.index or R.BuildIndex()
+		local counts = self.view == "all" and index.countsAll or index.counts
 		local learners = {}
-		for name, n in pairs(index.counts) do if n > 0 and ns.roster[name] then learners[#learners + 1] = name end end
+		for name, n in pairs(counts) do if n > 0 and ns.roster[name] then learners[#learners + 1] = name end end
 		table.sort(learners, ByName)
 		local function IsWho(v) return self.learn == "who" and self.learnWho == v end
 		local function SetWho(v) self.learn, self.learnWho = "who", v; self:Refresh() end
 		for _, name in ipairs(learners) do
-			who:CreateRadio(("%s (%d)"):format(ns.ColoredName(name, true), index.counts[name]), IsWho, SetWho, name)
+			who:CreateRadio(("%s (%d)"):format(ns.ColoredName(name, true), counts[name]), IsWho, SetWho, name)
 		end
 		if #learners == 0 then who:CreateTitle(L["Nobody has shared recipes yet."]) end
 	end)
@@ -443,7 +522,7 @@ function Profs:Build(page)
 	d.head:EnableMouse(true)
 	d.head:SetScript("OnLeave", GameTooltip_Hide)
 	d.head:SetScript("OnMouseUp", function()
-		local r = byID[self.selected or 0]
+		local r = R.Get(self.selected)
 		if r then ns.LinkClick(r.item, r.id) end
 	end)
 	d.icon = d.head:CreateTexture(nil, "ARTWORK")
@@ -488,7 +567,11 @@ function Profs:ToggleCategory(key, every)
 	local closed = self:Collapsed()
 	local close = not closed[key]
 	if every then -- shift-click: every category follows this one
-		for _, c in ipairs(R.CATEGORIES) do closed[c.key] = close or nil end
+		if self.view == "all" then
+			for line in pairs(R.PROFESSIONS) do closed["L" .. line] = close or nil end
+		else
+			for _, c in ipairs(R.CATEGORIES) do closed[c.key] = close or nil end
+		end
 	else
 		closed[key] = close or nil
 	end
@@ -683,6 +766,36 @@ function Profs:RecipeRows(index, search)
 	return rows
 end
 
+-- Every recipe a guild character knows, by profession (headers open and close like categories).
+function Profs:AllRows(index, search)
+	local learnOK = self:LearnFilter(index)
+	local groups, lines = {}, {}
+	for id, crafters in pairs(index.crafters) do
+		local line = index.lineOf[id]
+		local r = line and (not self.line or self.line == line) and R.Get(id, line)
+		if r and Matches(R.Name(r), search) and learnOK(r, crafters) then
+			if not groups[line] then groups[line] = {}; lines[#lines + 1] = line end
+			table.insert(groups[line], { r = r, crafters = crafters })
+		end
+	end
+	table.sort(lines, function(a, b) return R.ProfName(a) < R.ProfName(b) end)
+	local rows, closed = {}, self:Collapsed()
+	for _, line in ipairs(lines) do
+		local group, key = groups[line], "L" .. line
+		table.sort(group, function(a, b)
+			local na, nb = R.Name(a.r), R.Name(b.r)
+			if na ~= nb then return na < nb end
+			return a.r.id < b.r.id
+		end)
+		local collapsed = closed[key] == true
+		rows[#rows + 1] = { header = ("%s %s (%d)"):format(R.ProfIcon(line), R.ProfName(line), #group), cat = key, collapsed = collapsed }
+		if not collapsed then
+			for _, g in ipairs(group) do rows[#rows + 1] = g end
+		end
+	end
+	return rows
+end
+
 function Profs:CrafterRows(index, search)
 	local rows = {}
 	for name, c in pairs(ns.g.chars) do
@@ -690,7 +803,7 @@ function Profs:CrafterRows(index, search)
 		if ns.roster[name] and #(c.profs or {}) > 0 and Matches(short, search) then
 			local ok = not self.line
 			for _, p in ipairs(c.profs) do if R.LineOf(p) == self.line then ok = true end end
-			if ok then rows[#rows + 1] = { name = name, short = short, c = c, known = index.counts[name] or 0 } end
+			if ok then rows[#rows + 1] = { name = name, short = short, c = c, known = index.countsAll[name] or 0 } end
 		end
 	end
 	table.sort(rows, W.Sorter(self.sort, CRAFTER_GETTERS))
@@ -702,13 +815,19 @@ function Profs:Refresh()
 	local index = BuildIndex()
 	self.index = index
 	local search = (self.search:GetText() or ""):lower()
-	local recipes = self.view == "recipes"
+	local recipes, raid = self.view ~= "crafters", self.view == "recipes"
 	self.recipeList:SetShown(recipes)
 	self.crafterList:SetShown(not recipes)
-	self.catDropdown:SetShown(recipes)
+	self.catDropdown:SetShown(raid)
 	self.learnDropdown:SetShown(recipes)
-	self.knownOnly:SetShown(recipes)
-	local rows = recipes and self:RecipeRows(index, search) or self:CrafterRows(index, search)
+	self.knownOnly:SetShown(raid)
+	-- Without the category menu the learned menu moves up next to the profession menu.
+	self.learnDropdown:ClearAllPoints()
+	self.learnDropdown:SetPoint("LEFT", raid and self.catDropdown or self.profDropdown, "RIGHT", 8, 0)
+	local rows
+	if raid then rows = self:RecipeRows(index, search)
+	elseif recipes then rows = self:AllRows(index, search)
+	else rows = self:CrafterRows(index, search) end
 	for i, r in ipairs(rows) do r.idx = i end
 	;(recipes and self.recipeList or self.crafterList).box:SetList(rows)
 	if recipes then self:ShowRecipe(index) else self:ShowCrafter(index) end
@@ -823,6 +942,7 @@ ns.SourceRow = SourceRow
 
 local function AddSourceRows(rows, spell)
 	local list = ns.RECIPE_SOURCES and ns.RECIPE_SOURCES[spell]
+	if not list and not byID[spell] then return end -- outside the catalogue: no source data
 	rows[#rows + 1] = { header = L["Where to get the recipe"] }
 	local found = false
 	for _, e in ipairs(list or {}) do
@@ -848,18 +968,36 @@ local function SetHead(d, show)
 	d.empty:SetShown(not show)
 end
 
+-- Item a recipe outside the catalogue makes: from the game, else ForeverDB (looked up once).
+local function CraftedItem(r)
+	if r.item or r.cat or r.looked then return r.item end
+	if InCombatLockdown() then return nil end
+	r.looked = true
+	local T = C_TradeSkillUI
+	if T and T.GetRecipeSchematic then
+		local ok, s = pcall(T.GetRecipeSchematic, r.id, false)
+		local item = ok and type(s) == "table" and s.outputItemID
+		if Readable(item) and type(item) == "number" and item > 0 then r.item = item end
+	end
+	if not r.item and ns.FDB and ns.FDB.CraftedItem then r.item = ns.FDB.CraftedItem(r.id) end
+	return r.item
+end
+
 function Profs:ShowRecipe(index)
-	local d, r = self.detail, byID[self.selected or 0]
+	local d, r = self.detail, R.Get(self.selected, (index.lineOf or {})[self.selected])
 	SetHead(d, r ~= nil)
 	if not r then
 		d.empty:SetText(L["Select a recipe to see who can craft it."])
 		return
 	end
+	CraftedItem(r)
 	local icon = r.item and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(r.item)
 	if not icon and C_Spell and C_Spell.GetSpellTexture then icon = C_Spell.GetSpellTexture(r.id) end
 	d.icon:SetTexture(icon or 134400)
 	d.title:SetText(R.Colored(r))
-	local sub = ("%s %s %d  ·  %s"):format(R.ProfIcon(r.line), R.ProfName(r.line), r.learn, CAT_LABEL[r.cat])
+	local sub = ("%s %s"):format(R.ProfIcon(r.line), R.ProfName(r.line))
+	if r.learn then sub = sub .. " " .. r.learn end
+	if r.cat then sub = sub .. "  ·  " .. CAT_LABEL[r.cat] end
 	local own = r.item and ns.AH.Price(r.item)
 	if own then sub = sub .. "  ·  " .. (L["Auction: %s"]):format(ns.AH.Money(own)) end
 	d.sub:SetText(sub)
@@ -903,11 +1041,13 @@ function Profs:ShowRecipe(index)
 		rows[#rows + 1] = { text = ns.ColoredName(name, true) .. (online and "" or GRAY_FONT_COLOR:WrapTextInColorCode(L["  (offline)"])),
 			request = name ~= me and name or nil, spell = r.id }
 	end
-	-- Members with this profession whose recipes haven't been read yet.
+	-- Members with this profession whose recipes haven't been read yet (all of them for a
+	-- recipe outside the catalogue, the raid ones for a catalogue recipe).
 	local unknown, known = {}, {}
+	local read = r.cat and index.scanned or index.full or {}
 	for _, name in ipairs(crafters) do known[name] = true end
 	for _, name in ipairs(index.withProf[r.line] or {}) do
-		if not known[name] and not (index.scanned[name] and index.scanned[name][r.line]) then unknown[#unknown + 1] = name end
+		if not known[name] and not (read[name] and read[name][r.line]) then unknown[#unknown + 1] = name end
 	end
 	if #unknown > 0 then
 		rows[#rows + 1] = { header = (L["Not checked yet (%d)"]):format(#unknown) }
@@ -924,7 +1064,7 @@ function Profs:ShowCrafter(index)
 	local c = name and ns.roster[name] and ns.GetChar(name)
 	SetHead(d, c ~= nil)
 	if not c then
-		d.empty:SetText(L["Select a character to see their raid recipes."])
+		d.empty:SetText(L["Select a character to see their recipes."])
 		return
 	end
 	d.icon:SetTexture((Primary(c, 1) and Primary(c, 1)[4] ~= 0 and Primary(c, 1)[4]) or 134400)
@@ -934,10 +1074,20 @@ function Profs:ShowCrafter(index)
 	d.sub:SetText(table.concat(profs, ", "))
 	d.head:SetScript("OnEnter", nil)
 
-	local mine, scannedLines = {}, {}
+	local mine, fullLines, byProf, profLines = {}, {}, {}, {}
 	for _, e in ipairs(c.rcp or {}) do
-		if e[2] then scannedLines[e[1]] = true end
-		for i = 3, #e do if byID[e[i]] then mine[#mine + 1] = byID[e[i]] end end
+		local line = e[1]
+		if e[3] == 0 then fullLines[line] = true end
+		for i = 3, #e do
+			local id = e[i]
+			if byID[id] then mine[#mine + 1] = byID[id] end
+			-- Fully read professions: every recipe (raid ones too, so each list is complete).
+			local r = id ~= 0 and fullLines[line] and R.PROFESSIONS[line] and R.Get(id, line)
+			if r then
+				if not byProf[line] then byProf[line] = {}; profLines[#profLines + 1] = line end
+				table.insert(byProf[line], r)
+			end
+		end
 	end
 	table.sort(mine, function(a, b)
 		if a.cat ~= b.cat then return CAT_ORDER[a.cat] < CAT_ORDER[b.cat] end
@@ -952,9 +1102,16 @@ function Profs:ShowCrafter(index)
 		rows[#rows + 1] = { text = R.ProfIcon(r.line) .. " " .. R.Colored(r), r = r }
 	end
 	if #mine == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["No raid recipes known."]) } end
+	table.sort(profLines, function(a, b) return R.ProfName(a) < R.ProfName(b) end)
+	for _, line in ipairs(profLines) do
+		local list = byProf[line]
+		table.sort(list, function(a, b) return R.Name(a) < R.Name(b) end)
+		rows[#rows + 1] = { header = ("%s %s (%d)"):format(R.ProfIcon(line), R.ProfName(line), #list) }
+		for _, r in ipairs(list) do rows[#rows + 1] = { text = R.Colored(r), r = r } end
+	end
 	for _, p in ipairs(c.profs or {}) do
 		local line = R.LineOf(p)
-		if line and byLine[line] and not scannedLines[line] then
+		if line and R.PROFESSIONS[line] and not fullLines[line] then
 			rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(p[1] .. L[": not checked yet (open the profession window)."]) }
 		end
 	end
