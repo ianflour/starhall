@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.16.1
+
+- **Data:** refreshed from WoW Forever client build 1.60.1.71619 and ForeverDB 2026-12-28.
+
 ## 2.16.0
 
 - **Professions, all recipes:** the tab now opens on "All recipes": every recipe a guild character has learned, in every profession and at every skill level, grouped by profession (open and close the groups like the categories). Search by name, filter by profession, or by "Learned by me", "Missing for me" and one character. The raid list is still there as "Raid recipes", and the tab remembers which view you used.
