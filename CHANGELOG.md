@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.16.2
+
+- **Data:** refreshed from WoW Forever client build 1.60.1.71619 and ForeverDB 2026-12-29.
+
 ## 2.16.1
 
 - **Data:** refreshed from WoW Forever client build 1.60.1.71619 and ForeverDB 2026-12-28.
