@@ -1,5 +1,10 @@
 # Starhall
 
+## 2.16.3
+
+- **Character details:** no more "secret number" error when the page opens. Values the game keeps
+  secret are left out instead of compared.
+
 ## 2.16.2
 
 - **Data:** refreshed from WoW Forever client build 1.60.1.71619 and ForeverDB 2026-12-29.

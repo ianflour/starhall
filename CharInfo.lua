@@ -17,7 +17,9 @@ local function Call(fn, ...)
 	if not r[1] then return nil end
 	return unpack(r, 2)
 end
-local function Num(v) return type(v) == "number" and v == v and v or nil end -- drop nil/NaN
+-- Values the game keeps secret (in combat, on newer clients) can't be compared or printed: skipped too.
+local readable = canaccessvalue or function(v) return not (issecretvalue and issecretvalue(v)) end
+local function Num(v) return type(v) == "number" and readable(v) and v == v and v or nil end -- drop nil/NaN/secret
 local function Pct(v) v = Num(v); return v and ("%.2f%%"):format(v) or nil end
 
 -- Classic armor formula for an attacker of level 60 and above.
